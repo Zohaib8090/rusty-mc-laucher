@@ -1,0 +1,17 @@
+[package]
+name = "mc-java-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Fetches Mojang's own Java runtime into a private folder for the prepare step, then removes it again"
+
+[features]
+default = ["http"]
+# The real network fetcher. Tests and other callers can pass their own fetch function instead.
+http = ["dep:ureq"]
+
+[dependencies]
+serde_json.workspace = true
+sha1 = "0.10"
+ureq = { version = "2", default-features = false, features = ["tls"], optional = true }

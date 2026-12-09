@@ -10,6 +10,7 @@ members = [
     "engine/asset-extractor",
     "engine/fabric-bridge",
     "engine/jvm-spike",
+    "engine/mc-java-runtime",
     "engine/wasm-runtime",
     "engine/horizon-core",
     "engine/horizon-assets",
