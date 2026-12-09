@@ -72,3 +72,13 @@
 - Copied `horizon-prepare` from the Starling MIT snapshot into `engine/horizon-prepare` (with `LICENSE-MIT`). It builds, and its tests pass (55 passed, 12 ignored upstream). One test that read `horizon-client` source was removed.
 - The Java step is the only part we replace. Call sites in `engine/horizon-prepare/src/lib.rs`: `java::find_runtime` (about line 679), `worker::Worker::new` (about 581) and the exporter run (about 638); `exporters.rs` lists the 19 exporters, `java.rs` runs the JDK.
 - Next: add a Java-free path next to the Java one (our `engine/jvm-spike` interpreter), keep the Java path only to compare outputs during development, then check our output against `output-versions.txt`.
+
+## Real test of horizon-prepare (2026-12-09)
+- Script: `tools/prepare_test.py` (downloads with SHA-1 checks into `.local/`, builds and runs `horizon-prepare`, then `--check`). `--dry-run` only counts. Needs about 256 MB of official Mojang files (server jar 62 MB, 66 libraries, 4,000-plus asset files without sounds).
+- Java here: JDK 27 at `/usr/lib/jvm/java-27-openjdk` (prepare accepts 25 or newer). Not yet run.
+- Possible stop: our `version.json` hash is newer than the ones in `research-lock.json`'s accepted list (Mojang republished it).
+
+## Roadmap: the app gets Java by itself (decision 2026-12-09)
+- On first prepare the app looks for Java 25 or newer; if none, it downloads Mojang's official runtime for the platform (`java-runtime-epsilon`, listed in `research-lock.json`) into its own folder and removes it afterwards. Starling already does this on Android (OpenJDK 25 fetched once, hash-checked).
+- Open point: the exporters need a compiler (`javac`) when run from source; a release ships them pre-compiled so only a runtime is needed.
+- Stable track: Java-based prepare. Experimental track: Java-free interpreter. Switch only when outputs match.
