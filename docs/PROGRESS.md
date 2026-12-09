@@ -66,3 +66,4 @@
 ## Direction (2026-12-09)
 - Goal confirmed: Minecraft Rust Edition, no Java at play time. The Java launch path was removed from master.
 - Decision: no Java at all, not even inside prepare. Full plan: [docs/ENGINE-PLAN.md](ENGINE-PLAN.md). Next: Phase 0, a Java-free prepare spike.
+- Phase 0a done: static measurement of the jar, report in [docs/PHASE0-REPORT.md](PHASE0-REPORT.md). Next: Phase 0b, a Rust interpreter spike on `Blocks`.

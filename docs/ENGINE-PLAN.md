@@ -51,7 +51,7 @@ No temporary Java runtime, not even inside prepare. So the Java-free prepare ste
   (`tools/compare_prepare.py`, `output-versions.txt`) to check this. `engine/fabric-bridge/src/classfile.rs` is a start.
 
 ## Plan (updated)
-**Phase 0 – Java-free prepare spike.** Using the player's own jar, load it in Rust and answer: can approach A boot
+**Phase 0 – Java-free prepare spike. (Part a done, see [PHASE0-REPORT.md](PHASE0-REPORT.md); part b, the running interpreter test, next.)** Using the player's own jar, load it in Rust and answer: can approach A boot
 Minecraft's `Bootstrap` and dump the block registry? Which tables are needed to play, and which only for testing?
 Result: a decision between A, B or a mix, with a size estimate. Needs one copy of the game jar (see questions).
 
