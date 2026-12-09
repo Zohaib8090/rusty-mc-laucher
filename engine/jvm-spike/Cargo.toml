@@ -1,0 +1,10 @@
+[package]
+name = "jvm-spike"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Phase 0b spike: a tiny Rust bytecode interpreter to run Minecraft's own table-building code with no Java"
+
+[dependencies]
+zip.workspace = true

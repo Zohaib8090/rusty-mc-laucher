@@ -40,3 +40,29 @@ approach B (rewrite in Rust, check against the digest).
 ## Next step
 Phase 0b: a small Rust interpreter spike (class reader, stack machine, static init of `Blocks`), kept in `engine/`
 as our own code. Start from `engine/fabric-bridge/src/classfile.rs`.
+
+## Phase 0b result (2026-12-09): the interpreter runs real Minecraft code
+Crate: `engine/jvm-spike` (about 1,700 lines of Rust, our own code). It reads `client.jar`, reads class files,
+and runs the bytecode. Run it with:
+`cargo run -p jvm-spike -- .local/minecraft/26.3/client.jar 'net/minecraft/SharedConstants#tryDetectVersion;net/minecraft/server/Bootstrap#bootStrap' <out-dir>`
+
+What was proven (it ran, I read the output):
+- It executes Minecraft's own startup code. `Blocks` static init ran 1.7 million steps, then stopped at Minecraft's
+  own check "Not bootstrapped", which is the correct order rule. So the interpreter is faithful enough to hit
+  real game logic.
+- It needs only 66 different library calls to get that far (counted, with placeholder objects for missing library
+  classes). About half are Mojang's `Codec` helpers (DataFixerUpper). The rest: a few Guava, fastutil, Gson calls and
+  about 15 standard-library calls.
+- Real run in order (`SharedConstants.tryDetectVersion`, then `Bootstrap.bootStrap`): it stops after 2,665 steps because
+  `tryDetectVersion` reads `version.json` from the jar with Gson. Gson is not in `client.jar`.
+
+What this means:
+- Approach A looks feasible, with one change: instead of writing Rust copies of Guava, fastutil, Gson and
+  DataFixerUpper, we load those libraries' own class files into the same interpreter. Then only the Java
+  standard library (about 15 to 100 methods, simple ones) needs Rust versions.
+- Needed libraries (official Mojang library server, hashes in `version.json`): Gson 0.31 MB, Guava 3.1 MB (plus
+  failureaccess), fastutil 24 MB, DataFixerUpper 0.75 MB, Brigadier 0.08 MB, commons-lang3 0.7 MB, JOML 0.8 MB,
+  Netty common and buffer 1.2 MB, log4j-api, slf4j, Mojang logging and jspecify (under 0.5 MB). About 32 MB in total.
+
+Still unproven: block ids and states match Starling's output; speed (the full bootstrap may take hundreds of
+millions of steps; this debug build did 1.7 million in 0.4 s); memory use.

@@ -9,6 +9,7 @@ members = [
     "engine/server",
     "engine/asset-extractor",
     "engine/fabric-bridge",
+    "engine/jvm-spike",
     "engine/wasm-runtime",
     "engine/horizon-core",
     "engine/horizon-assets",
