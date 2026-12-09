@@ -11,8 +11,5 @@ asset-extractor = { path = "../engine/asset-extractor" }
 fabric-bridge = { path = "../engine/fabric-bridge" }
 serde.workspace = true
 serde_json.workspace = true
-sha1 = "0.10"
 sha2.workspace = true
 thiserror.workspace = true
-ureq = "2.12"
-zip.workspace = true

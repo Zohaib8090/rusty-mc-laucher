@@ -1,9 +1,5 @@
 //! Launcher core: Mojang version manifests, instance management,
-//! SHA-1/SHA-256 verification, vanilla game install and launch, Java runtime
-//! discovery, and mod status tracking (no UI).
-
-pub mod net;
-pub mod vanilla;
+//! SHA-256 verification, Java runtime discovery, and mod status tracking (no UI).
 
 use std::fmt::Write as _;
 use std::fs;
@@ -11,12 +7,8 @@ use std::path::Path;
 
 use fabric_bridge::ConversionStatus;
 use serde::{Deserialize, Serialize};
-use sha1::Sha1;
 use sha2::{Digest, Sha256};
 use thiserror::Error;
-
-pub use net::{ensure_file, Fetch, FileStatus, UreqFetcher};
-pub use vanilla::{launch_vanilla, LaunchCommand, LaunchOptions, LogStream, MojangEndpoints, Platform};
 
 /// Errors returned by `mc-core` operations.
 #[derive(Debug, Error)]
@@ -25,26 +17,6 @@ pub enum LauncherCoreError {
     Io(#[from] std::io::Error),
     #[error("JSON parse error: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("ZIP error: {0}")]
-    Zip(#[from] zip::result::ZipError),
-    #[error("network error: {0}")]
-    Http(String),
-    #[error("download from {url} failed its SHA-1 check (expected {expected}, got {actual})")]
-    HashMismatch {
-        url: String,
-        expected: String,
-        actual: String,
-    },
-    #[error("Minecraft version '{0}' was not found in Mojang's version list")]
-    UnknownVersion(String),
-    #[error("this version cannot be launched yet: {0}")]
-    Unsupported(String),
-    #[error("this version needs Java {required} or newer, but no Java was found. Install Java {required} and set JAVA_HOME to its folder, or add its bin folder to PATH")]
-    JavaMissing { required: u32 },
-    #[error("this version needs Java {required} or newer, but the Java found is version {found}. Install Java {required} and set JAVA_HOME to it")]
-    JavaTooOld { found: u32, required: u32 },
-    #[error("could not check the Java version: {0}")]
-    JavaCheckFailed(String),
 }
 
 /// Mojang release channel type.
@@ -126,16 +98,6 @@ pub struct InstalledMod {
 pub fn sha256_hex(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     let mut hex = String::with_capacity(64);
-    for byte in digest {
-        let _ = write!(hex, "{byte:02x}");
-    }
-    hex
-}
-
-/// Computes the lowercase hex SHA-1 digest of a byte slice (Mojang uses SHA-1 for downloads).
-pub fn sha1_hex(bytes: &[u8]) -> String {
-    let digest = Sha1::digest(bytes);
-    let mut hex = String::with_capacity(40);
     for byte in digest {
         let _ = write!(hex, "{byte:02x}");
     }

@@ -27,23 +27,6 @@
 - **Android APK build:** tools now installed (see "Android toolchain" below). The Rust library builds for arm64; packaging into an APK is still not done.
 - **Microsoft Login:** Kept disabled until Zohaib registers the Azure app and obtains Mojang API approval.
 
-## Milestone 3 (option a): vanilla Java launch on desktop — in progress
-- New [mc-core/src/net.rs](file:///home/zohaibbaig/Documents/rusty-MC-launcher/mc-core/src/net.rs): `Fetch` trait (injectable; tests run offline), `UreqFetcher` for real downloads, `ensure_file` (skips files whose SHA-1 already matches, re-downloads damaged ones, rejects bad downloads and writes nothing).
-- New [mc-core/src/vanilla.rs](file:///home/zohaibbaig/Documents/rusty-MC-launcher/mc-core/src/vanilla.rs): version JSON parsing, OS/feature rules (last match wins), library and natives selection (legacy `natives` map and modern `natives-<os>` jars), natives extraction, asset index downloads, Java version check (`java -version`, friendly error if missing or too old, no JRE download), launch command builder (offline player name/UUID, `--accessToken 0`, assets/game/natives folders), and process spawn with stdout/stderr line capture.
-- `app-desktop` Launch button runs the launch on a background thread; progress and result appear in the existing status banner. Console output goes to `<data dir>/instances/<id>/logs/latest-console.log`. Data dir: `$XDG_DATA_HOME/rusty-launcher` (or `~/.local/share/rusty-launcher`); Windows uses `%APPDATA%\rusty-launcher`.
-- Headless check: `cargo run -p mc-core --example install_vanilla -- <data_dir> <version>` downloads and verifies, then prints the command. It does NOT start the game.
-- Microsoft login, Fabric/mods, and JRE download are untouched (not started).
-
-### Tests (this machine)
-- `cargo test -p mc-core`: 19 passed, 0 failed (3 original, 16 new covering templating, rules, natives, Java parsing, SHA-1, skip/re-download/reject, full install twice, Java check before big downloads, launch command, legacy argument strings, and a real child process whose output is captured).
-- `cargo test --workspace --no-fail-fast`: all crates pass except two engine test binaries that were already failing and are unrelated to mc-core (neither engine crate depends on mc-core; no engine files were changed):
-  - `horizon-guest-stack`: test reads `starling-mit/` source files, which are git-ignored and missing from this worktree (`NotFound`).
-  - `horizon-protocol`: debug test thread aborts with a stack overflow (still failing with a 32 MB `RUST_MIN_STACK`).
-  Not verified on the base commit.
-- Real download (this laptop, headless, no game started): `install_vanilla` for Minecraft 1.20.1 fetched and SHA-1-checked 3,632 files; 23 were reused (identical asset files). 45 classpath libraries, natives extracted, Java 17 found and accepted. The launch command was printed but NOT run.
-- Not run: launching the game (opens a window; to be tested in a VM). Nothing has been confirmed to reach the main menu yet.
-- Known gaps: asset downloads are sequential (about 15 minutes for 1.20.1 on this connection); a partially downloaded file restarts from zero instead of resuming; Java 8 and 21 checks rely on `java -version` output parsing (unit-tested, not tried on other JVMs); the Launch button also starts non-vanilla "Rust Engine" instances, since there is no separate path for them yet.
-
 ## Next (Milestone 3)
 - Build out **Home** (instance creation modal, live editing) and **Instance Detail** (mods/resource packs, files, saved worlds, screenshots, console logs) in Slint backed by `mc-core`.
 - Bundle `Schibsted Grotesk`, `Commissioner`, and `Spline Sans Mono` font files once license checks are confirmed.
