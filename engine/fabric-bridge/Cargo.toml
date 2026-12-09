@@ -1,0 +1,14 @@
+[package]
+name = "fabric-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Step 2 pipeline: parses Fabric .jar, remaps Tiny v2, converts Mixins & bytecode to WASM"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+zip.workspace = true

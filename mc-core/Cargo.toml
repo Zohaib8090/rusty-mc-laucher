@@ -1,0 +1,15 @@
+[package]
+name = "mc-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Launcher core: accounts, instances, Mojang version manifests, downloads, Java runtime, and mod handling"
+
+[dependencies]
+asset-extractor = { path = "../engine/asset-extractor" }
+fabric-bridge = { path = "../engine/fabric-bridge" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true

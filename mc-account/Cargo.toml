@@ -1,0 +1,13 @@
+[package]
+name = "mc-account"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Account management: offline mode, Microsoft device-code flow, XSTS/Minecraft auth, and SecretStore trait"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true

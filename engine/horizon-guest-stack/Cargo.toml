@@ -1,0 +1,12 @@
+[package]
+name = "horizon-guest-stack"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.95"
+description = "Guest stack reservations and executable startup without allocator dependencies"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# [lints] omitted

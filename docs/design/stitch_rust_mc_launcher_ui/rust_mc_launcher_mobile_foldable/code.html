@@ -1,0 +1,656 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rust MC Launcher — Mobile &amp; Foldable (Landscape)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0D9488',
+        'success': '#16A34A',
+        'warning': '#D97706',
+        'light-primary': '#903F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B45309',
+        'light-on-primary-container': '#FFF1EB',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#006F66',
+        'light-tertiary': '#005998',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0072C0',
+        'light-on-tertiary-container': '#EEF3FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FC',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FBF8FC',
+        'light-surface-dim': '#DCD9DD',
+        'light-surface-bright': '#FBF8FC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F2F7',
+        'light-surface-container': '#F0EDF1',
+        'light-surface-container-high': '#EAE7EB',
+        'light-surface-container-highest': '#E4E1E6',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#FADDCE',
+        'light-on-surface-variant': '#564338',
+        'light-outline': '#897267',
+        'light-outline-variant': '#DDC1B3',
+        'light-inverse-surface': '#303033',
+        'light-inverse-on-surface': '#F3F0F4',
+        'light-inverse-primary': '#FFB68E',
+        'dark-primary': '#FFB68E',
+        'dark-on-primary': '#532200',
+        'dark-primary-container': '#B45309',
+        'dark-on-primary-container': '#FFF1EB',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#9FCAFF',
+        'dark-on-tertiary': '#003259',
+        'dark-tertiary-container': '#0072C0',
+        'dark-on-tertiary-container': '#EEF3FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131316',
+        'dark-on-background': '#E4E1E6',
+        'dark-surface': '#131316',
+        'dark-surface-dim': '#131316',
+        'dark-surface-bright': '#39393C',
+        'dark-surface-container-lowest': '#0E0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#2A2A2D',
+        'dark-surface-container-highest': '#353438',
+        'dark-on-surface': '#E4E1E6',
+        'dark-surface-variant': '#564338',
+        'dark-on-surface-variant': '#DDC1B3',
+        'dark-outline': '#A48C7F',
+        'dark-outline-variant': '#564338',
+        'dark-inverse-surface': '#E4E1E6',
+        'dark-inverse-on-surface': '#303033',
+        'dark-inverse-primary': '#9B4500',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Schibsted Grotesk"', 'sans-serif'],
+        'headline': ['"Schibsted Grotesk"', 'sans-serif'],
+        'title': ['"Schibsted Grotesk"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Schibsted Grotesk"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @media (max-height: 540px) {
+      #mobile-landscape-header { height: 2.75rem; }
+      #sidebar { width: 184px; padding: 0.375rem; gap: 0.375rem; }
+      #sidebar .nav-btn { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+      #sidebar-bottom-panel { padding-top: 0.375rem; }
+      #landscape-main { padding: 0.5rem; gap: 0.5rem; }
+      #landscape-hero-media { min-height: 112px; }
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- BARLESS TOP CONTROLS: Top-Left Menu Button + Top-Right Account Button -->
+    <div id="top-floating-controls" class="px-gutter-sm pt-gutter-sm pb-1 flex items-center justify-between gap-gutter-sm shrink-0">
+      <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[16px]">menu</span>
+      </button>
+
+      <!-- Top-Right Account Button -->
+      <div class="relative shrink-0" data-component-id="dropdown-menu-standard" data-component-type="dropdown-menu" data-component-variant="standard">
+        <div class="inline-flex items-center gap-1 pl-1.5 pr-1 py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBC7UFLmaag2MyLAW8zJZRE3ObKIxGMDzapr0tLnM4_69bygUn6nQ4_40Q0WbOUakDOwO5vHdNxbFgstXRKoveNmT79X_pwYvj__thA1qu7PHQzJ4SyFRG5xnN58EKsOjcmOyTArCNUzQVrUcMDZQBdu2iTkOKurhAx9zAzuK5Vt0_WsPT9SttJcR2y0JoXp_VOrqWa8yNk_8Y7VBQ9jx-Lz6vXIO8Z6pO2SBGRyxSCBavw3C9AMmHJquU" alt="Active account" class="w-5 h-5 rounded-sm object-cover border border-light-outline-variant dark:border-dark-outline-variant">
+          <span id="playing-as-name" data-design-text-token="body-sm" class="font-label text-body-sm text-light-on-surface dark:text-dark-on-surface">KovaForge</span>
+          <button id="account-dropdown-btn" type="button" aria-label="Toggle account menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-accounts" class="inline-flex items-center justify-center w-6 h-6 rounded-sm hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]">expand_more</span>
+          </button>
+        </div>
+
+        <ul role="menu" id="menu-accounts" hidden class="hidden absolute right-0 mt-1 w-52 rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline p-1 flex-col gap-1 z-50">
+          <li role="presentation" class="px-gutter-xs py-0.5">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">SWITCH ACCOUNT</span>
+          </li>
+          <div id="account-list-items" class="flex flex-col gap-1"></div>
+          <li role="separator" class="my-0.5 border-t-2 border-light-outline-variant dark:border-dark-outline-variant"></li>
+          <li id="btn-open-add-account" role="menuitem" tabindex="0" class="flex items-center gap-gutter-xs px-gutter-xs py-1 rounded-sm hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high cursor-pointer text-light-primary dark:text-dark-primary">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">person_add</span>
+            <span data-design-text-token="body-sm" class="font-label text-body-sm">Add Account</span>
+          </li>
+          <li id="btn-delete-active-account" role="menuitem" tabindex="0" data-component-variant="destructive" class="flex items-center gap-gutter-xs px-gutter-xs py-1 rounded-sm hover:bg-light-error-container dark:hover:bg-dark-error-container text-light-error dark:text-dark-error cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">person_remove</span>
+            <span data-design-text-token="body-sm" class="font-label text-body-sm">Delete Selected</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SLIDE-OUT SIDE MENU DRAWER + BACKDROP -->
+    <div id="drawer-backdrop" class="fixed inset-0 bg-dark-surface-container-lowest/75 z-40 hidden"></div>
+    <aside id="sidebar" aria-label="Launcher navigation" class="fixed inset-y-0 left-0 z-50 w-[200px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-r-2 border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-sm gap-gutter-sm transform -translate-x-full transition-transform duration-surface-enter ease-surface-enter overflow-y-auto">
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-xs border-b-2 border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex items-center gap-gutter-xs min-w-0">
+            <div class="w-6 h-6 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">deployed_code</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-title text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Rust MC</span>
+          </div>
+          <button id="close-drawer-btn" type="button" aria-label="Close navigation menu" class="w-6 h-6 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-[14px]">close</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-1" aria-label="Primary sections">
+          <button type="button" data-nav="home" class="nav-btn flex items-center gap-gutter-xs px-gutter-xs py-1 rounded border-2 border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-body-sm text-left">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">home</span>
+            <span data-design-text-token="body-sm">Home</span>
+          </button>
+          <button type="button" data-nav="discovery" class="nav-btn flex items-center gap-gutter-xs px-gutter-xs py-1 rounded border-2 border-transparent text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high font-label text-body-sm text-left">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">explore</span>
+            <span data-design-text-token="body-sm">Discovery</span>
+          </button>
+          <button type="button" data-nav="skins" class="nav-btn flex items-center gap-gutter-xs px-gutter-xs py-1 rounded border-2 border-transparent text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high font-label text-body-sm text-left">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">checkroom</span>
+            <span data-design-text-token="body-sm">Skins</span>
+          </button>
+          <button type="button" data-nav="screenshots" class="nav-btn flex items-center gap-gutter-xs px-gutter-xs py-1 rounded border-2 border-transparent text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high font-label text-body-sm text-left">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="body-sm">Screenshot</span>
+          </button>
+          <button type="button" data-nav="hosting" class="nav-btn flex items-center gap-gutter-xs px-gutter-xs py-1 rounded border-2 border-transparent text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high font-label text-body-sm text-left">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">dns</span>
+            <span data-design-text-token="body-sm">Hosting</span>
+          </button>
+        </nav>
+      </div>
+
+      <div id="sidebar-bottom-panel" class="sticky bottom-0 bg-light-surface-container-low dark:bg-dark-surface-container-low pt-gutter-xs border-t-2 border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+        <button type="button" data-nav="settings" class="nav-btn w-full flex items-center justify-between gap-gutter-xs px-gutter-xs py-1 rounded border-2 border-transparent text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high font-label text-body-sm text-left">
+          <span class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-sm">Settings</span>
+          </span>
+          <span id="sidebar-theme-badge" data-design-text-token="label-sm" class="font-mono text-label-sm px-1 py-0 rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-on-surface-variant dark:text-dark-on-surface-variant">DARK</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN FULL-WIDTH LANDSCAPE CONTENT -->
+    <main id="landscape-main" class="flex-1 min-w-0 px-gutter-sm pb-12 pt-1 flex flex-col gap-gutter-sm">
+
+      <!-- VIEW: HOME -->
+      <section id="view-home" class="tab-view flex flex-col gap-gutter-sm">
+        <!-- Featured Most Recently Played Instance -->
+        <div id="hero-instance-card" class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-primary dark:border-dark-primary overflow-hidden grid grid-cols-12">
+          <div id="landscape-hero-media" class="col-span-4 relative min-h-[116px]">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAoNuCPejeqgcCFS4ZDjhOZjv1toujyGB5Alqpzo-y2rjXoVDbcjq3KzkmjV0iSbPKGVNELnmTYFDwjikwSkbtUy29SaGK2qoYGYdWZtoAdeIvpZIugKtQNqP3ukF8r_XpEB_ES3eCVCzrzd9MBPwJG3lNThDCP_0NouK_HwadTmyDTGqFdsmTx1VlARbYbzYurpwZMCCL5tI4FnQJR5v_8GE-Gxuu2izbJi_rsHMg5sI6w1Q2eOA" alt="RustCraft Industrial Outpost" class="w-full h-full object-cover">
+            <div class="absolute top-1.5 left-1.5 px-1.5 py-0 rounded-sm bg-light-inverse-surface dark:bg-dark-surface-container-lowest border-2 border-light-outline dark:border-dark-outline text-light-inverse-on-surface dark:text-dark-on-surface">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">RECENTLY PLAYED</span>
+            </div>
+          </div>
+          <div class="col-span-8 p-gutter-sm flex flex-col justify-between gap-1.5">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <h1 id="hero-instance-title" data-design-text-token="title-md" class="font-display text-title-md text-light-on-surface dark:text-dark-on-surface truncate">RustCraft Industrial</h1>
+                <span id="hero-status-badge" class="inline-flex items-center gap-1 px-1.5 py-0 rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest border-2 border-success text-light-on-surface dark:text-dark-on-surface shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">Running</span>
+                </span>
+              </div>
+              <p id="hero-instance-meta" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Fabric 0.15.11 • MC 1.20.4 • 84 Mods • 6.0 GB</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                Heavy industrial survival pack combining Create metallurgy and Immersive Engineering.
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-xs pt-1.5 border-t-2 border-light-outline-variant dark:border-dark-outline-variant">
+              <span id="hero-instance-playtime" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">142h 18m • Last played 2h ago</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-launch-hero" type="button" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-2 border-light-primary dark:border-dark-primary font-label text-body-sm">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">play_arrow</span>
+                  <span data-design-text-token="body-sm">Launch</span>
+                </button>
+                <a href="../instance-detail-mobile/InstanceDetailMobile.html" class="px-gutter-sm py-1 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant font-label text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                  <span data-design-text-token="body-sm">Details</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact List of Other Instances -->
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Other Instances</h2>
+          <span id="other-instances-count" data-design-text-token="label-sm" class="font-mono text-label-sm px-1.5 py-0 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3 INSTANCES</span>
+        </div>
+
+        <div id="home-instances-list" class="flex flex-col gap-1.5"></div>
+      </section>
+
+        <!-- VIEW: DISCOVERY -->
+        <section id="view-discovery" class="tab-view hidden flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg">Discovery</h1>
+            <input type="search" placeholder="Search modpacks..." class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-2 border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md w-56">
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-title text-title-md">GregTech: Corten Horizon</span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm">1.20.1</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">High-tier industrial ore processing and rail logistics.</p>
+              <button type="button" class="self-start px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Install</span>
+              </button>
+            </article>
+            <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Scrapyard Survival</span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm">1.20.4</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Wasteland biome overhaul with salvageable bunkers.</p>
+              <button type="button" class="self-start px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Install</span>
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW: SKINS -->
+        <section id="view-skins" class="tab-view hidden flex flex-col gap-gutter-md">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg">Skins</h1>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-primary dark:border-dark-primary p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBC7UFLmaag2MyLAW8zJZRE3ObKIxGMDzapr0tLnM4_69bygUn6nQ4_40Q0WbOUakDOwO5vHdNxbFgstXRKoveNmT79X_pwYvj__thA1qu7PHQzJ4SyFRG5xnN58EKsOjcmOyTArCNUzQVrUcMDZQBdu2iTkOKurhAx9zAzuK5Vt0_WsPT9SttJcR2y0JoXp_VOrqWa8yNk_8Y7VBQ9jx-Lz6vXIO8Z6pO2SBGRyxSCBavw3C9AMmHJquU" alt="Foundry Welder" class="w-14 h-14 rounded-sm object-cover border-2 border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Foundry Welder</span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary dark:text-dark-secondary">ACTIVE • CLASSIC</span>
+              </div>
+            </article>
+            <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJFFSuXgmV17qEIKgqtqi8l1d8J77yvGJ-ts2TXBCEg_c7RAKSrpxZ1to-XEnW6lGl54H9gthR-BF2mydMp3H6f7gliqhkFA75NhBVIqsiCzsPBGl_NiHhlPxHKLE4gzyMr1vH0VyFTdNW9FGrAqM6nZBb23BrjlLUKv6x0hYQ_lsNVOr5Wngo4MM7fWsA6V6SYecwbkVS4uh5MI2I-4DJfLxpieaOpzA_5Ecbzq_xLdFqBQla71L01Vwx" alt="Copper Diver" class="w-14 h-14 rounded-sm object-cover border-2 border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Copper Diver</span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">SLIM MODEL</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW: SCREENSHOTS -->
+        <section id="view-screenshots" class="tab-view hidden flex flex-col gap-gutter-md">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg">Screenshots</h1>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAoNuCPejeqgcCFS4ZDjhOZjv1toujyGB5Alqpzo-y2rjXoVDbcjq3KzkmjV0iSbPKGVNELnmTYFDwjikwSkbtUy29SaGK2qoYGYdWZtoAdeIvpZIugKtQNqP3ukF8r_XpEB_ES3eCVCzrzd9MBPwJG3lNThDCP_0NouK_HwadTmyDTGqFdsmTx1VlARbYbzYurpwZMCCL5tI4FnQJR5v_8GE-Gxuu2izbJi_rsHMg5sI6w1Q2eOA" alt="Outpost Sector 4" class="w-full h-40 object-cover">
+              <div class="p-gutter-sm flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Outpost Sector 4</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">2026-12-06</span>
+              </div>
+            </article>
+            <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJFFSuXgmV17qEIKgqtqi8l1d8J77yvGJ-ts2TXBCEg_c7RAKSrpxZ1to-XEnW6lGl54H9gthR-BF2mydMp3H6f7gliqhkFA75NhBVIqsiCzsPBGl_NiHhlPxHKLE4gzyMr1vH0VyFTdNW9FGrAqM6nZBb23BrjlLUKv6x0hYQ_lsNVOr5Wngo4MM7fWsA6V6SYecwbkVS4uh5MI2I-4DJfLxpieaOpzA_5Ecbzq_xLdFqBQla71L01Vwx" alt="Foundry Gearworks" class="w-full h-40 object-cover">
+              <div class="p-gutter-sm flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Foundry Gearworks</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">2026-12-04</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW: HOSTING -->
+        <section id="view-hosting" class="tab-view hidden flex flex-col gap-gutter-md">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg">Hosting</h1>
+          <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex items-center justify-between">
+            <div>
+              <span data-design-text-token="title-md" class="font-title text-title-md block">us-west-corten.mc.local</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">6 / 20 Players • 19.9 TPS • 24 ms</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary dark:text-dark-secondary">ONLINE</span>
+          </article>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="tab-view hidden flex flex-col gap-gutter-md">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg">Settings</h1>
+          <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Appearance Theme</h2>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button id="btn-theme-dark" type="button" class="flex items-center justify-between p-gutter-md rounded border-2 border-light-primary dark:border-dark-primary bg-light-surface-container-high dark:bg-dark-surface-container-high text-left">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Dark Theme</span>
+                <span id="badge-theme-dark" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-primary dark:text-dark-primary">ACTIVE</span>
+              </button>
+              <button id="btn-theme-light" type="button" class="flex items-center justify-between p-gutter-md rounded border-2 border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-left">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Light Theme</span>
+                <span id="badge-theme-light" data-design-text-token="label-sm" class="font-mono text-label-sm hidden">ACTIVE</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- FLOATING PLUS BUTTON (Bottom Right) -->
+      <button id="btn-new-instance-fab" type="button" aria-label="Create new game instance" data-component-id="button-fab" data-component-type="button" data-component-variant="fab" class="fixed bottom-gutter-lg right-gutter-lg z-30 inline-flex items-center justify-center w-14 h-14 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-2 border-light-primary dark:border-dark-primary shadow-lg hover:opacity-90 transition-opacity duration-state-change">
+        <span class="material-symbols-outlined text-[26px]" aria-hidden="true">add</span>
+      </button>
+
+    <!-- MODAL: ADD ACCOUNT -->
+    <div id="modal-add-account" class="fixed inset-0 z-50 hidden items-center justify-center bg-dark-surface-container-lowest/80 p-gutter-md">
+      <div class="w-full max-w-sm rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Add Account</h2>
+          <button type="button" id="close-add-account" aria-label="Close modal" class="w-8 h-8 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <input id="input-new-account" type="text" placeholder="Minecraft Username" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-2 border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md">
+        <div class="flex justify-end gap-gutter-sm">
+          <button type="button" id="cancel-add-account" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button type="button" id="confirm-add-account" class="px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Add</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CREATE INSTANCE -->
+    <div id="modal-new-instance" class="fixed inset-0 z-50 hidden items-center justify-center bg-dark-surface-container-lowest/80 p-gutter-md">
+      <div class="w-full max-w-sm rounded bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">New Instance</h2>
+          <button type="button" id="close-new-instance" aria-label="Close modal" class="w-8 h-8 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <input id="input-new-instance-name" type="text" placeholder="Instance Name" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-2 border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md">
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <select id="select-new-instance-ver" class="w-full px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-2 border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-md">
+            <option value="1.21.1">1.21.1</option>
+            <option value="1.20.4" selected>1.20.4</option>
+          </select>
+          <select id="select-new-instance-loader" class="w-full px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-2 border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-md">
+            <option value="Fabric">Fabric</option>
+            <option value="NeoForge">NeoForge</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-gutter-sm">
+          <button type="button" id="cancel-new-instance" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button type="button" id="confirm-new-instance" class="px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Create</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        activeTab: 'home',
+        theme: 'dark',
+        accounts: [
+          { name: 'KovaForge', type: 'MSA VERIFIED' },
+          { name: 'RustyBuilder99', type: 'MSA' }
+        ],
+        activeAccount: 'KovaForge',
+        instances: [
+          { id: 'rustcraft', name: 'RustCraft Industrial', version: '1.20.4', loader: 'Fabric 0.15.11', mods: 84, ram: '6.0 GB', playtime: '142h 18m', lastPlayed: '2h ago', status: 'Running' },
+          { id: 'ironworks', name: 'Create: Ironworks', version: '1.20.1', loader: 'NeoForge 20.4', mods: 112, ram: '8.0 GB', playtime: '68h 04m', lastPlayed: 'Yesterday', status: 'Stopped' },
+          { id: 'vanilla', name: 'Vanilla Hardcore', version: '1.21.1', loader: 'Vanilla', mods: 0, ram: '2.0 GB', playtime: '19h 45m', lastPlayed: '3d ago', status: 'Stopped' },
+          { id: 'skyblock', name: 'Verdigris Skyblock', version: '1.20.1', loader: 'Fabric 0.15.10', mods: 46, ram: '4.0 GB', playtime: '11h 20m', lastPlayed: '1w ago', status: 'Stopped' }
+        ],
+        activeInstanceId: 'rustcraft'
+      };
+
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('drawer-backdrop');
+      function toggleDrawer(open) {
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleDrawer(true));
+      document.getElementById('close-drawer-btn').addEventListener('click', () => toggleDrawer(false));
+      backdrop.addEventListener('click', () => toggleDrawer(false));
+
+      function setTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+        const t = document.getElementById('view-' + tab);
+        if (t) t.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isAct = btn.getAttribute('data-nav') === tab;
+          btn.classList.toggle('border-light-primary', isAct);
+          btn.classList.toggle('dark:border-dark-primary', isAct);
+          btn.classList.toggle('bg-light-primary', isAct);
+          btn.classList.toggle('dark:bg-dark-primary', isAct);
+          btn.classList.toggle('text-light-on-primary', isAct);
+          btn.classList.toggle('dark:text-dark-on-primary', isAct);
+          btn.classList.toggle('border-transparent', !isAct);
+        });
+        toggleDrawer(false);
+      }
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => setTab(btn.getAttribute('data-nav'))));
+
+      function renderAccounts() {
+        document.getElementById('playing-as-name').textContent = state.activeAccount;
+        const container = document.getElementById('account-list-items');
+        container.innerHTML = '';
+        state.accounts.forEach(acc => {
+          const isSel = acc.name === state.activeAccount;
+          const li = document.createElement('li');
+          li.setAttribute('role', 'menuitem');
+          li.className = 'flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm cursor-pointer ' + (isSel ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high' : '');
+          li.innerHTML = '<span data-design-text-token="label-lg" class="font-label text-label-lg">' + acc.name + '</span><span data-design-text-token="label-sm" class="font-mono text-label-sm">' + (isSel ? 'ACTIVE' : acc.type) + '</span>';
+          li.addEventListener('click', () => { state.activeAccount = acc.name; renderAccounts(); toggleAccountMenu(false); });
+          container.appendChild(li);
+        });
+      }
+
+      const accBtn = document.getElementById('account-dropdown-btn');
+      const accMenu = document.getElementById('menu-accounts');
+      function toggleAccountMenu(force) {
+        const isOpen = force !== undefined ? force : accMenu.classList.contains('hidden');
+        if (isOpen) {
+          accMenu.removeAttribute('hidden');
+          accMenu.classList.remove('hidden');
+          accMenu.classList.add('flex');
+          accBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          accMenu.setAttribute('hidden', '');
+          accMenu.classList.add('hidden');
+          accMenu.classList.remove('flex');
+          accBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+      accBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleAccountMenu(); });
+      document.addEventListener('click', (e) => { if (!accMenu.contains(e.target) && !accBtn.contains(e.target)) toggleAccountMenu(false); });
+
+      const modalAddAcc = document.getElementById('modal-add-account');
+      document.getElementById('btn-open-add-account').addEventListener('click', () => { toggleAccountMenu(false); modalAddAcc.classList.remove('hidden'); modalAddAcc.classList.add('flex'); });
+      ['close-add-account', 'cancel-add-account'].forEach(id => document.getElementById(id).addEventListener('click', () => { modalAddAcc.classList.add('hidden'); modalAddAcc.classList.remove('flex'); }));
+      document.getElementById('confirm-add-account').addEventListener('click', () => {
+        const val = document.getElementById('input-new-account').value.trim();
+        if (val) { state.accounts.push({ name: val, type: 'MSA' }); state.activeAccount = val; document.getElementById('input-new-account').value = ''; renderAccounts(); }
+        modalAddAcc.classList.add('hidden'); modalAddAcc.classList.remove('flex');
+      });
+      document.getElementById('btn-delete-active-account').addEventListener('click', () => {
+        if (state.accounts.length > 1) { state.accounts = state.accounts.filter(a => a.name !== state.activeAccount); state.activeAccount = state.accounts[0].name; renderAccounts(); }
+        toggleAccountMenu(false);
+      });
+
+      function renderInstances() {
+        const featured = state.instances.find(i => i.id === state.activeInstanceId) || state.instances[0];
+        const others = state.instances.filter(i => i.id !== featured.id);
+
+        // Update featured hero card
+        document.getElementById('hero-instance-title').textContent = featured.name;
+        document.getElementById('hero-instance-meta').textContent = featured.loader + ' • Minecraft ' + featured.version + ' • ' + featured.mods + ' Mods • ' + featured.ram + ' RAM';
+        document.getElementById('hero-instance-playtime').textContent = featured.playtime + ' • Last played ' + featured.lastPlayed;
+
+        const heroRunning = featured.status === 'Running';
+        const heroBadge = document.getElementById('hero-status-badge');
+        heroBadge.className = heroRunning
+          ? 'inline-flex items-center gap-1 px-gutter-xs py-px rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest border-2 border-success text-light-on-surface dark:text-dark-on-surface shrink-0'
+          : 'inline-flex items-center gap-1 px-gutter-xs py-px rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-2 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0';
+        heroBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + (heroRunning ? 'bg-success' : 'bg-light-error dark:bg-dark-error') + '"></span><span data-design-text-token="label-sm" class="font-mono text-label-sm">' + featured.status + '</span>';
+
+        const heroBtn = document.getElementById('btn-launch-hero');
+        heroBtn.className = heroRunning
+          ? 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border-2 border-light-error dark:border-dark-error font-label text-body-sm'
+          : 'inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-2 border-light-primary dark:border-dark-primary font-label text-body-sm';
+        heroBtn.innerHTML = '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">' + (heroRunning ? 'stop' : 'play_arrow') + '</span><span data-design-text-token="body-sm">' + (heroRunning ? 'Stop' : 'Launch') + '</span>';
+
+        document.getElementById('other-instances-count').textContent = others.length + (others.length === 1 ? ' INSTANCE' : ' INSTANCES');
+
+        const list = document.getElementById('home-instances-list');
+        list.innerHTML = '';
+        others.forEach(inst => {
+          const isRunning = inst.status === 'Running';
+          const statusBadge = isRunning
+            ? '<span class="inline-flex items-center gap-1 px-gutter-xs py-px rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest border-2 border-success text-light-on-surface dark:text-dark-on-surface shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-success"></span><span data-design-text-token="label-sm" class="font-mono text-label-sm">Running</span></span>'
+            : '<span class="inline-flex items-center gap-1 px-gutter-xs py-px rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-2 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-light-error dark:bg-dark-error"></span><span data-design-text-token="label-sm" class="font-mono text-label-sm">Stopped</span></span>';
+
+          const row = document.createElement('a');
+          row.href = '../instance-detail-mobile/InstanceDetailMobile.html?instance=' + encodeURIComponent(inst.id);
+          row.className = 'rounded border-2 bg-light-surface-container dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer transition-colors duration-state-change';
+          row.innerHTML =
+            '<div class="flex items-center gap-gutter-sm min-w-0">' +
+              '<div class="w-8 h-8 rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center shrink-0">' +
+                '<span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary">deployed_code</span>' +
+              '</div>' +
+              '<div class="min-w-0">' +
+                '<h3 data-design-text-token="body-md" class="font-title text-body-md truncate">' + inst.name + '</h3>' +
+                '<p data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + inst.loader + ' • ' + inst.version + ' • ' + inst.playtime + ' • ' + inst.lastPlayed + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-sm shrink-0">' +
+              statusBadge +
+              '<span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>' +
+            '</div>';
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-launch-hero').addEventListener('click', () => {
+        const featured = state.instances.find(i => i.id === state.activeInstanceId) || state.instances[0];
+        featured.status = featured.status === 'Running' ? 'Stopped' : 'Running';
+        renderInstances();
+      });
+
+      const modalNewInst = document.getElementById('modal-new-instance');
+      document.getElementById('btn-new-instance-fab').addEventListener('click', () => { modalNewInst.classList.remove('hidden'); modalNewInst.classList.add('flex'); });
+      ['close-new-instance', 'cancel-new-instance'].forEach(id => document.getElementById(id).addEventListener('click', () => { modalNewInst.classList.add('hidden'); modalNewInst.classList.remove('flex'); }));
+      document.getElementById('confirm-new-instance').addEventListener('click', () => {
+        const name = document.getElementById('input-new-instance-name').value.trim();
+        const ver = document.getElementById('select-new-instance-ver').value;
+        const loader = document.getElementById('select-new-instance-loader').value;
+        if (name) {
+          const newId = 'inst-' + Date.now();
+          state.instances.unshift({ id: newId, name: name, version: ver, loader: loader, mods: 0, ram: '4.0 GB', playtime: '0h 00m', lastPlayed: 'Just now', status: 'Stopped' });
+          state.activeInstanceId = newId;
+          document.getElementById('input-new-instance-name').value = '';
+          renderInstances();
+          setTab('home');
+        }
+        modalNewInst.classList.add('hidden'); modalNewInst.classList.remove('flex');
+      });
+
+      function setTheme(mode) {
+        const html = document.documentElement;
+        const badgeDark = document.getElementById('badge-theme-dark');
+        const badgeLight = document.getElementById('badge-theme-light');
+        const sbBadge = document.getElementById('sidebar-theme-badge');
+        if (mode === 'dark') { html.classList.add('dark'); badgeDark.classList.remove('hidden'); badgeLight.classList.add('hidden'); sbBadge.textContent = 'DARK'; }
+        else { html.classList.remove('dark'); badgeLight.classList.remove('hidden'); badgeDark.classList.add('hidden'); sbBadge.textContent = 'LIGHT'; }
+      }
+      document.getElementById('btn-theme-dark').addEventListener('click', () => setTheme('dark'));
+      document.getElementById('btn-theme-light').addEventListener('click', () => setTheme('light'));
+
+      renderAccounts();
+      renderInstances();
+    })();
+  </script>
+
+
+</body></html>

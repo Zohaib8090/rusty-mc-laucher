@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "mc-core",
+    "mc-account",
+    "engine/proto",
+    "engine/core",
+    "engine/render",
+    "engine/server",
+    "engine/asset-extractor",
+    "engine/fabric-bridge",
+    "engine/wasm-runtime",
+    "engine/horizon-core",
+    "engine/horizon-assets",
+    "engine/horizon-guest-stack",
+    "engine/horizon-threads",
+    "engine/horizon-mod-runtime",
+    "engine/horizon-world",
+    "engine/horizon-protocol",
+    "ui",
+    "app-desktop",
+    "app-android",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Zohaib Baig"]
+
+[workspace.dependencies]
+bytemuck = { version = "1.19", features = ["derive"] }
+glam = "0.29"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+slint = "1.19.1"
+slint-build = "1.19.1"
+thiserror = "2.0"
+wasmi = "0.40"
+wgpu = "23.0"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }

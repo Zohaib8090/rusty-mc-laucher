@@ -1,0 +1,35 @@
+// Rusty-Launcher — Industrial Voxel Theme (Google Stitch design tokens)
+// Dark/Light switchable, zero shadows, zero blur, flat 2px borders.
+
+export global Theme {
+    in-out property <bool> dark: true;
+
+    out property <color> background: dark ? #131316 : #FBF8FC;
+    out property <color> surface-container-lowest: dark ? #0E0E11 : #FFFFFF;
+    out property <color> surface-container-low: dark ? #1B1B1E : #F6F2F7;
+    out property <color> surface-container: dark ? #1F1F22 : #F0EDF1;
+    out property <color> surface-container-high: dark ? #2A2A2D : #EAE7EB;
+
+    out property <color> primary: dark ? #FFB68E : #903F00;
+    out property <color> on-primary: dark ? #532200 : #FFFFFF;
+    out property <color> primary-container: #B45309;
+    out property <color> on-primary-container: #FFF1EB;
+
+    out property <color> secondary: dark ? #6BD8CB : #006A61;
+    out property <color> on-surface: dark ? #E4E1E6 : #1B1B1E;
+    out property <color> on-surface-variant: dark ? #DDC1B3 : #564338;
+    out property <color> outline: dark ? #A48C7F : #897267;
+    out property <color> outline-variant: dark ? #564338 : #DDC1B3;
+    out property <color> error: dark ? #FFB4AB : #BA1A1A;
+
+    out property <color> accent: #0D9488;
+    out property <color> success: #16A34A;
+    out property <color> warning: #D97706;
+
+    out property <length> radius-sm: 2px;
+    out property <length> radius-md: 4px;
+    out property <length> border-width: 2px;
+    out property <length> page-margin: 20px;
+    out property <length> gap-sm: 8px;
+    out property <length> gap-md: 16px;
+}

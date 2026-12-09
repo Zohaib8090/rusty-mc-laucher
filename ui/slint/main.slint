@@ -1,0 +1,509 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+export { Theme }
+
+export struct InstanceItem {
+    id: string,
+    name: string,
+    mc-version: string,
+    runtime-label: string,
+    memory-label: string,
+    status-label: string,
+}
+
+component NavButton inherits Rectangle {
+    in property <string> label;
+    in property <string> short-label;
+    in property <bool> active;
+    in property <bool> compact: false;
+    callback clicked();
+
+    height: 40px;
+    border-radius: Theme.radius-md;
+    border-width: Theme.border-width;
+    border-color: active ? Theme.primary : transparent;
+    background: active ? Theme.surface-container-high : (touch.has-hover ? Theme.surface-container-low : transparent);
+
+    animate background { duration: 100ms; }
+    animate border-color { duration: 100ms; }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: compact ? 0px : 12px;
+        padding-right: compact ? 0px : 12px;
+        alignment: compact ? center : start;
+
+        Text {
+            text: compact ? short-label : label;
+            color: active ? Theme.primary : Theme.on-surface;
+            font-size: compact ? 12px : 14px;
+            font-weight: active ? 700 : 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component InstanceCard inherits Rectangle {
+    in property <InstanceItem> item;
+    callback launch-clicked(string);
+    callback inspect-clicked(string);
+
+    min-height: 156px;
+    background: Theme.surface-container;
+    border-width: Theme.border-width;
+    border-color: touch.has-hover ? Theme.outline : Theme.outline-variant;
+    border-radius: Theme.radius-md;
+
+    animate border-color { duration: 100ms; }
+
+    touch := TouchArea {
+        clicked => { root.inspect-clicked(item.id); }
+    }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: item.name;
+                color: Theme.on-surface;
+                font-size: 16px;
+                font-weight: 700;
+                horizontal-stretch: 1;
+            }
+            Rectangle {
+                height: 24px;
+                border-radius: Theme.radius-sm;
+                border-width: 1px;
+                border-color: Theme.secondary;
+                background: Theme.surface-container-low;
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    Text {
+                        text: item.mc-version;
+                        color: Theme.secondary;
+                        font-size: 11px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 12px;
+            Text {
+                text: item.runtime-label;
+                color: Theme.on-surface-variant;
+                font-size: 12px;
+            }
+            Text {
+                text: item.memory-label;
+                color: Theme.on-surface-variant;
+                font-size: 12px;
+                horizontal-stretch: 1;
+            }
+            Text {
+                text: item.status-label;
+                color: Theme.success;
+                font-size: 11px;
+                font-weight: 600;
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        HorizontalLayout {
+            spacing: 8px;
+            Rectangle {
+                height: 36px;
+                horizontal-stretch: 1;
+                background: Theme.primary-container;
+                border-radius: Theme.radius-md;
+                border-width: Theme.border-width;
+                border-color: Theme.primary;
+                launch-touch := TouchArea {
+                    clicked => { root.launch-clicked(item.id); }
+                }
+                Text {
+                    text: "Launch Instance";
+                    color: Theme.on-primary-container;
+                    font-size: 13px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
+
+export component LauncherWindow inherits Window {
+    title: "Rusty-Launcher";
+    preferred-width: 1200px;
+    preferred-height: 760px;
+    min-width: 360px;
+    min-height: 520px;
+    background: Theme.background;
+
+    in-out property <int> active-tab: 0;
+    in-out property <bool> drawer-open: false;
+    in-out property <string> active-account: "OfflinePlayer";
+    in-out property <string> status-banner: "";
+    in property <[InstanceItem]> instances: [
+        {
+            id: "survival-rust",
+            name: "Industrial Survival",
+            mc-version: "1.21.1",
+            runtime-label: "Rust Engine",
+            memory-label: "4.0 GB / 16 GB",
+            status-label: "Native Ready",
+        },
+        {
+            id: "fabric-creative",
+            name: "Fabric Sandbox",
+            mc-version: "1.21.1",
+            runtime-label: "Java Edition",
+            memory-label: "8.0 GB / 16 GB",
+            status-label: "AOT Converted",
+        }
+    ];
+
+    callback create-instance-clicked();
+    callback launch-instance-clicked(string);
+    callback inspect-instance-clicked(string);
+    callback account-switch-clicked();
+
+    property <bool> is-desktop: root.width >= 1024px;
+    property <bool> is-tablet: root.width >= 640px && root.width < 1024px;
+    property <bool> is-mobile: root.width < 640px;
+
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        // Persistent sidebar (>=1024px) or compact rail (640-1023px)
+        if !is-mobile : Rectangle {
+            width: is-desktop ? 260px : 72px;
+            background: Theme.surface-container-low;
+            border-width: 0px;
+
+            // Right 2px divider
+            Rectangle {
+                x: parent.width - Theme.border-width;
+                width: Theme.border-width;
+                height: parent.height;
+                background: Theme.outline-variant;
+            }
+
+            VerticalLayout {
+                padding: is-desktop ? 16px : 10px;
+                spacing: 8px;
+
+                Rectangle {
+                    height: 44px;
+                    Text {
+                        text: is-desktop ? "RUSTY-LAUNCHER" : "RL";
+                        color: Theme.primary;
+                        font-size: is-desktop ? 16px : 14px;
+                        font-weight: 700;
+                        horizontal-alignment: is-desktop ? left : center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                NavButton { label: "Home"; short-label: "HM"; active: active-tab == 0; compact: is-tablet; clicked => { active-tab = 0; } }
+                NavButton { label: "Discovery"; short-label: "DC"; active: active-tab == 1; compact: is-tablet; clicked => { active-tab = 1; } }
+                NavButton { label: "Skins"; short-label: "SK"; active: active-tab == 2; compact: is-tablet; clicked => { active-tab = 2; } }
+                NavButton { label: "Screenshots"; short-label: "SS"; active: active-tab == 3; compact: is-tablet; clicked => { active-tab = 3; } }
+                NavButton { label: "Hosting"; short-label: "HS"; active: active-tab == 4; compact: is-tablet; clicked => { active-tab = 4; } }
+
+                Rectangle { vertical-stretch: 1; }
+
+                NavButton { label: "Settings"; short-label: "ST"; active: active-tab == 5; compact: is-tablet; clicked => { active-tab = 5; } }
+                NavButton { label: "About / Licenses"; short-label: "AB"; active: active-tab == 6; compact: is-tablet; clicked => { active-tab = 6; } }
+            }
+        }
+
+        // Main shell (64px top bar + scrollable content)
+        VerticalLayout {
+            horizontal-stretch: 1;
+
+            // 64px top bar
+            Rectangle {
+                height: 64px;
+                background: Theme.surface-container-low;
+
+                Rectangle {
+                    y: parent.height - Theme.border-width;
+                    width: parent.width;
+                    height: Theme.border-width;
+                    background: Theme.outline-variant;
+                }
+
+                HorizontalLayout {
+                    padding-left: Theme.page-margin;
+                    padding-right: Theme.page-margin;
+                    spacing: 12px;
+                    alignment: space-between;
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        if is-mobile : Rectangle {
+                            width: 40px;
+                            height: 36px;
+                            y: (parent.height - self.height) / 2;
+                            border-width: Theme.border-width;
+                            border-color: Theme.outline-variant;
+                            border-radius: Theme.radius-md;
+                            background: Theme.surface-container;
+                            TouchArea { clicked => { drawer-open = !drawer-open; } }
+                            Text {
+                                text: "≡";
+                                color: Theme.on-surface;
+                                font-size: 18px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        Text {
+                            text: active-tab == 0 ? "Your Game Instances"
+                                : active-tab == 1 ? "Discovery"
+                                : active-tab == 2 ? "Skins"
+                                : active-tab == 3 ? "Screenshots"
+                                : active-tab == 4 ? "Hosting"
+                                : active-tab == 5 ? "Settings"
+                                : "About & Licenses";
+                            color: Theme.on-surface;
+                            font-size: is-mobile ? 18px : 20px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        // Playing as account switcher
+                        Rectangle {
+                            height: 36px;
+                            y: (parent.height - self.height) / 2;
+                            border-width: Theme.border-width;
+                            border-color: Theme.outline-variant;
+                            border-radius: Theme.radius-md;
+                            background: Theme.surface-container;
+                            TouchArea { clicked => { root.account-switch-clicked(); } }
+                            HorizontalLayout {
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                Text {
+                                    text: "Playing as " + active-account;
+                                    color: Theme.on-surface;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        // Dark/Light theme toggle
+                        Rectangle {
+                            height: 36px;
+                            y: (parent.height - self.height) / 2;
+                            border-width: Theme.border-width;
+                            border-color: Theme.outline-variant;
+                            border-radius: Theme.radius-md;
+                            background: Theme.surface-container;
+                            TouchArea { clicked => { Theme.dark = !Theme.dark; } }
+                            HorizontalLayout {
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                Text {
+                                    text: Theme.dark ? "Light" : "Dark";
+                                    color: Theme.primary;
+                                    font-size: 12px;
+                                    font-weight: 700;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Content body
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: Theme.page-margin;
+                    spacing: 16px;
+
+                    if status-banner != "" : Rectangle {
+                        height: 38px;
+                        background: Theme.surface-container-high;
+                        border-width: Theme.border-width;
+                        border-color: Theme.secondary;
+                        border-radius: Theme.radius-md;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            Text {
+                                text: status-banner;
+                                color: Theme.secondary;
+                                font-size: 13px;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    if active-tab == 0 : VerticalLayout {
+                        spacing: 16px;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text {
+                                text: "Instances (" + instances.length + ")";
+                                color: Theme.on-surface-variant;
+                                font-size: 14px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                            Rectangle {
+                                height: 36px;
+                                background: Theme.primary-container;
+                                border-width: Theme.border-width;
+                                border-color: Theme.primary;
+                                border-radius: Theme.radius-md;
+                                TouchArea { clicked => { root.create-instance-clicked(); } }
+                                HorizontalLayout {
+                                    padding-left: 14px;
+                                    padding-right: 14px;
+                                    Text {
+                                        text: "+ Create New Instance";
+                                        color: Theme.on-primary-container;
+                                        font-size: 13px;
+                                        font-weight: 700;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Responsive instance cards
+                        for item in instances : InstanceCard {
+                            item: item;
+                            launch-clicked(id) => { root.launch-instance-clicked(id); }
+                            inspect-clicked(id) => { root.inspect-instance-clicked(id); }
+                        }
+                    }
+
+                    if active-tab > 0 && active-tab < 6 : Rectangle {
+                        min-height: 180px;
+                        background: Theme.surface-container;
+                        border-width: Theme.border-width;
+                        border-color: Theme.outline-variant;
+                        border-radius: Theme.radius-md;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 8px;
+                            Text {
+                                text: "Section scheduled for Milestone 3";
+                                color: Theme.on-surface;
+                                font-size: 16px;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: "This view shares the Industrial Voxel Theme and will connect to mc-core.";
+                                color: Theme.on-surface-variant;
+                                font-size: 14px;
+                            }
+                        }
+                    }
+
+                    if active-tab == 6 : Rectangle {
+                        background: Theme.surface-container;
+                        border-width: Theme.border-width;
+                        border-color: Theme.outline-variant;
+                        border-radius: Theme.radius-md;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 10px;
+                            Text {
+                                text: "Rusty-Launcher — GPL-3.0-or-later";
+                                color: Theme.on-surface;
+                                font-size: 16px;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: "Based on Rusty-Launcher by Zohaib Baig and contributors (https://github.com/Zohaib8090/Rusty-Launcher)";
+                                color: Theme.on-surface-variant;
+                                font-size: 13px;
+                                wrap: word-wrap;
+                            }
+                            Text {
+                                text: "Engine components adapted from Horizon (59dff1a36b) & Starling (97dd365553) MIT snapshots: Copyright (c) 2026 Ludovic Marie and the Horizon contributors. UI powered by Slint (GPLv3). Minecraft belongs to Mojang / Microsoft.";
+                                color: Theme.on-surface-variant;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Mobile slide-over drawer (<640px)
+    if is-mobile && drawer-open : Rectangle {
+        width: root.width;
+        height: root.height;
+        background: #00000080;
+
+        TouchArea { clicked => { drawer-open = false; } }
+
+        Rectangle {
+            x: 0px;
+            width: 260px;
+            height: root.height;
+            background: Theme.surface-container-low;
+            border-width: 0px;
+
+            animate x { duration: 180ms; }
+
+            Rectangle {
+                x: parent.width - Theme.border-width;
+                width: Theme.border-width;
+                height: parent.height;
+                background: Theme.outline-variant;
+            }
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                Text {
+                    text: "RUSTY-LAUNCHER";
+                    color: Theme.primary;
+                    font-size: 16px;
+                    font-weight: 700;
+                }
+                NavButton { label: "Home"; active: active-tab == 0; clicked => { active-tab = 0; drawer-open = false; } }
+                NavButton { label: "Discovery"; active: active-tab == 1; clicked => { active-tab = 1; drawer-open = false; } }
+                NavButton { label: "Skins"; active: active-tab == 2; clicked => { active-tab = 2; drawer-open = false; } }
+                NavButton { label: "Screenshots"; active: active-tab == 3; clicked => { active-tab = 3; drawer-open = false; } }
+                NavButton { label: "Hosting"; active: active-tab == 4; clicked => { active-tab = 4; drawer-open = false; } }
+                Rectangle { vertical-stretch: 1; }
+                NavButton { label: "Settings"; active: active-tab == 5; clicked => { active-tab = 5; drawer-open = false; } }
+                NavButton { label: "About / Licenses"; active: active-tab == 6; clicked => { active-tab = 6; drawer-open = false; } }
+            }
+        }
+    }
+}

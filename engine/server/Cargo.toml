@@ -1,0 +1,11 @@
+[package]
+name = "mc-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Integrated local and dedicated Rust Minecraft server sharing mc-core and mc-proto"
+
+[dependencies]
+mc-core = { package = "mc-engine-core", path = "../core" }
+mc-proto = { path = "../proto" }

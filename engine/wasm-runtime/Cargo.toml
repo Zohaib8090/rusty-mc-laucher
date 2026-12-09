@@ -1,0 +1,15 @@
+[package]
+name = "wasm-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Embedded wasmi host executing converted Fabric mods against mc-core"
+
+[dependencies]
+mc-core = { package = "mc-engine-core", path = "../core" }
+thiserror.workspace = true
+wasmi.workspace = true
+
+[dev-dependencies]
+fabric-bridge = { path = "../fabric-bridge" }
