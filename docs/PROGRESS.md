@@ -110,3 +110,9 @@
 - `with-temp-java <dir> <major> -- <command>` runs any command with `JAVA_HOME` set to that runtime and removes it afterwards.
 - Tested (6 unit tests, offline, fake Mojang index): install, hash mismatch refused with nothing left behind, drop-removes-only-ours, unsafe paths and links refused, cancel. NOT yet tested: a real download from Mojang, and a real `horizon-prepare` run with it. Needs the owner's OK for the download (about 50 to 100 MB).
 - Not done: Android (the runtime must be an Android-compatible one there; Mojang's list has no Android build), a progress display in the app, and wiring it into the launcher UI.
+
+## Result: prepare with an auto-fetched, auto-removed Java (2026-12-09)
+- Command: `bash tools/prepare_with_temp_java.sh` (builds `mc-java-runtime`, fetches Mojang's `java-runtime-epsilon`, 148 files, runs `tools/prepare_test.py`, removes the Java).
+- Real run on a clean output folder: all exporters ran (structure blocks, entity models, mob data, gameplay facts, creative inventory, entity types, block behaviours, datafix tables), prepare exit 0 in 12 s, 23,218 files. Digest `7af9521a...`, identical to the runs with system JDK 25 and 27, so the fetched Java gives the same output. `--check` exits 1 only because the optional sounds are not in this output folder.
+- Afterwards `.local/mojang-runtime` was empty again (Java removed). Whole run about 49 s including the download.
+- Still true: the digest differs from Starling's recorded `e175f8c6...` (cause unknown). Not done: Android, the launcher UI, progress display.
