@@ -49,6 +49,8 @@ component NavButton inherits Rectangle {
 
 component InstanceCard inherits Rectangle {
     in property <InstanceItem> item;
+    // False until the player is signed in with Microsoft and owns Minecraft: Java Edition.
+    in property <bool> play-enabled: false;
     callback launch-clicked(string);
     callback inspect-clicked(string);
 
@@ -125,16 +127,17 @@ component InstanceCard inherits Rectangle {
             Rectangle {
                 height: 36px;
                 horizontal-stretch: 1;
-                background: Theme.primary-container;
+                background: root.play-enabled ? Theme.primary-container : Theme.surface-container-high;
                 border-radius: Theme.radius-md;
                 border-width: Theme.border-width;
-                border-color: Theme.primary;
+                border-color: root.play-enabled ? Theme.primary : Theme.outline-variant;
                 launch-touch := TouchArea {
+                    enabled: root.play-enabled;
                     clicked => { root.launch-clicked(item.id); }
                 }
                 Text {
-                    text: "Launch Instance";
-                    color: Theme.on-primary-container;
+                    text: root.play-enabled ? "Launch Instance" : "Play disabled";
+                    color: root.play-enabled ? Theme.on-primary-container : Theme.on-surface-variant;
                     font-size: 13px;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -155,8 +158,11 @@ export component LauncherWindow inherits Window {
 
     in-out property <int> active-tab: 0;
     in-out property <bool> drawer-open: false;
-    in-out property <string> active-account: "OfflinePlayer";
+    in-out property <string> active-account: "Not signed in";
     in-out property <string> status-banner: "";
+    // The ownership gate: Play stays off until Microsoft sign-in confirms Minecraft: Java Edition.
+    in property <bool> play-enabled: false;
+    in property <string> play-block-message: "";
     in property <[InstanceItem]> instances: [
         {
             id: "survival-rust",
@@ -365,6 +371,24 @@ export component LauncherWindow inherits Window {
                         }
                     }
 
+                    if play-block-message != "" : Rectangle {
+                        background: Theme.surface-container-high;
+                        border-width: Theme.border-width;
+                        border-color: Theme.error;
+                        border-radius: Theme.radius-md;
+                        HorizontalLayout {
+                            padding: 12px;
+                            Text {
+                                text: play-block-message;
+                                color: Theme.error;
+                                font-size: 13px;
+                                font-weight: 600;
+                                wrap: word-wrap;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
                     if active-tab == 0 : VerticalLayout {
                         spacing: 16px;
 
@@ -401,6 +425,7 @@ export component LauncherWindow inherits Window {
                         // Responsive instance cards
                         for item in instances : InstanceCard {
                             item: item;
+                            play-enabled: root.play-enabled;
                             launch-clicked(id) => { root.launch-instance-clicked(id); }
                             inspect-clicked(id) => { root.inspect-instance-clicked(id); }
                         }

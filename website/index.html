@@ -3,93 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rusty-Launcher — Native Rust Minecraft Engine &amp; Fabric AOT Converter</title>
+  <title>Rusty Launcher</title>
+  <meta name="description" content="Rusty Launcher: a free, open-source Minecraft launcher and a native Rust engine for Linux, Windows, macOS and Android. Unofficial; not affiliated with Mojang or Microsoft." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="notice" role="note">
+    <div class="container">
+      <strong>Not affiliated with Mojang or Microsoft.</strong>
+      Rusty Launcher is an unofficial, community project. Minecraft is a trademark of Mojang Studios and Microsoft.
+      You need your own copy of Minecraft: Java Edition.
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#" class="brand">Rusty-Launcher</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#architecture">Architecture</a>
-        <a href="#platforms">Platforms</a>
-        <a href="#status-badges">Mod Conversion</a>
+      <a href="#top" class="brand">Rusty Launcher</a>
+      <nav aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#license">License</a>
+        <a href="https://github.com/Zohaib8090/rusty-mc-laucher">GitHub</a>
       </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="top">
     <section class="hero">
-      <p class="eyebrow">Zero Runtime JVM · Fabric-First · Native Rust</p>
-      <h1>Minecraft, compiled to native code.</h1>
+      <h1>A Minecraft launcher and engine, written in Rust.</h1>
       <p class="lead">
-        A clean-room Rust game engine powered by <code>wgpu</code> Vulkan rendering,
-        an ahead-of-time Fabric mod converter to WASM, and native launchers for Linux,
-        Windows, and Android.
+        Rusty Launcher is a free and open-source launcher for Minecraft: Java Edition, with one interface for
+        Linux, Windows, macOS and Android. The long-term goal is a native Rust engine that runs the game without
+        a Java virtual machine.
       </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#architecture">Explore Workspace</a>
-        <a class="btn btn-secondary" href="#platforms">Target Platforms</a>
-      </div>
+      <p class="status"><strong>Status: early development.</strong> There is no playable release yet.</p>
+      <p>
+        <a class="btn" href="https://github.com/Zohaib8090/rusty-mc-laucher">View the source on GitHub</a>
+      </p>
     </section>
 
-    <section id="architecture" class="section">
-      <h2>Workspace Crates</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>mc-core &amp; mc-proto</h3>
-          <p>Headless ECS world, 20 TPS tick loop, physics, Fabric registries, NBT, and shared protocol.</p>
-        </article>
-        <article class="card">
-          <h3>mc-render</h3>
-          <p>Cross-platform Vulkan renderer via <code>wgpu</code> for chunks, entities, and UI overlays.</p>
-        </article>
-        <article class="card">
-          <h3>fabric-bridge &amp; wasm-runtime</h3>
-          <p>Tiny v2 remapping, Mixin &amp; bytecode AOT conversion to WASM executed by <code>wasmi</code>.</p>
-        </article>
-        <article class="card">
-          <h3>launcher-core</h3>
-          <p>Modrinth API client, profile management, asset extraction, and <code>uniffi</code> FFI bindings.</p>
-        </article>
-      </div>
+    <section id="about">
+      <h2>What it is</h2>
+      <ul>
+        <li><strong>A launcher.</strong> Instances, accounts and a clean, flat interface that adapts from phone to desktop.</li>
+        <li><strong>A native engine, step by step.</strong> Built on MIT-licensed open-source Rust code from the Horizon and Starling projects, with credit and licenses kept.</li>
+        <li><strong>You must own the game.</strong> Play needs a Microsoft sign-in that confirms you own Minecraft: Java Edition. There is no offline mode in release builds.</li>
+        <li><strong>No Minecraft files included.</strong> The game's files are prepared on your own device from your own copy.</li>
+        <li><strong>No ads, no microtransactions.</strong></li>
+      </ul>
     </section>
 
-    <section id="status-badges" class="section">
-      <h2>Conversion Status Badges</h2>
-      <div class="badge-row">
-        <span class="badge badge-ready">Native Ready</span>
-        <span class="badge badge-aot">AOT Converted</span>
-        <span class="badge badge-assets">Assets Only</span>
-        <span class="badge badge-unsupported">Unsupported Mixin</span>
-      </div>
+    <section id="roadmap">
+      <h2>Roadmap</h2>
+      <p class="muted">Done means built and tested. Everything else is planned and may change.</p>
+      <ol class="roadmap">
+        <li class="done"><span class="tag">Done</span> Launcher shell: responsive layouts for desktop, tablet and phone; Android app package builds.</li>
+        <li class="done"><span class="tag">Done</span> Ownership gate: Play stays disabled until Microsoft sign-in confirms Minecraft: Java Edition. Offline accounts exist only in developer builds.</li>
+        <li class="next"><span class="tag">Next</span> Microsoft sign-in, once Mojang approves the app.</li>
+        <li class="next"><span class="tag">Next</span> Prepare the game's resources from your own copy, then run the Rust game on Linux.</li>
+        <li><span class="tag">Planned</span> Remove Java from the preparation step (research under way).</li>
+        <li><span class="tag">Planned</span> Android, Windows and macOS builds.</li>
+        <li><span class="tag">Later</span> Fabric mod support, after vanilla Minecraft runs.</li>
+      </ol>
     </section>
 
-    <section id="platforms" class="section">
-      <h2>Target Platforms</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>Linux (x86_64)</h3>
-          <p>Primary development and native build target.</p>
-        </article>
-        <article class="card">
-          <h3>Windows (x86_64)</h3>
-          <p>Cross-compiled via <code>x86_64-pc-windows-gnu</code> and native builds.</p>
-        </article>
-        <article class="card">
-          <h3>Android (aarch64)</h3>
-          <p>Native Kotlin + Jetpack Compose shell bridged via <code>uniffi</code> / JNI.</p>
-        </article>
-      </div>
+    <section id="license">
+      <h2>License</h2>
+      <p>
+        Rusty Launcher is free software under the <strong>GNU General Public License, version 3 or later</strong>,
+        with additional terms for attribution and for marking modified versions. The name and logo are not licensed
+        for use by forks. Parts of the engine come from MIT-licensed projects, and their notices are kept.
+      </p>
+      <p>
+        Read <a href="https://github.com/Zohaib8090/rusty-mc-laucher/blob/master/LICENSE">LICENSE</a>,
+        <a href="https://github.com/Zohaib8090/rusty-mc-laucher/blob/master/TRADEMARK.md">TRADEMARK.md</a> and
+        <a href="https://github.com/Zohaib8090/rusty-mc-laucher/blob/master/THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>.
+      </p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>Rusty-Launcher — Clean-room native Rust Minecraft engine.</p>
+      <p><strong>Rusty Launcher is not affiliated with, endorsed by or approved by Mojang Studios, Microsoft or Xbox.</strong>
+         Minecraft is a trademark of Mojang Studios. All other names belong to their owners.</p>
+      <p>&copy; 2026 Zohaib Baig and the Rusty Launcher contributors &middot;
+         <a href="https://github.com/Zohaib8090/rusty-mc-laucher">Source code</a></p>
     </div>
   </footer>
-
-  <script src="app.js"></script>
 </body>
 </html>

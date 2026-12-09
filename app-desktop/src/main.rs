@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use mc_account::create_offline_account;
+use mc_account::{AccountConfig, AccountSession};
 use mc_core::{InstanceProfile, ProfileManager, RuntimeKind};
 use rusty_ui::{InstanceItem, LauncherWindow};
 use slint::{ComponentHandle, ModelRc, VecModel};
@@ -33,12 +33,32 @@ fn sync_instances(window: &LauncherWindow, mgr: &ProfileManager) {
     window.set_instances(ModelRc::new(VecModel::from(items)));
 }
 
+/// The one rule for Play: it needs a Microsoft sign-in that owns Minecraft: Java Edition.
+/// Returns the message to show when Play is refused.
+fn launch_decision(session: &AccountSession) -> Result<(), String> {
+    let gate = session.play_gate();
+    if gate.is_allowed() {
+        Ok(())
+    } else {
+        Err(gate.message())
+    }
+}
+
+fn apply_gate(window: &LauncherWindow, session: &AccountSession) {
+    let gate = session.play_gate();
+    window.set_active_account(session.display_name().into());
+    window.set_play_enabled(gate.is_allowed());
+    window.set_play_block_message(gate.message().into());
+}
+
 fn main() -> Result<(), slint::PlatformError> {
-    let account = create_offline_account("Zohaib").expect("valid offline username");
+    // Release builds start signed out (Microsoft login stays off until Mojang approves the app),
+    // so Play is disabled there. Debug builds start with a developer account.
+    let session = Rc::new(RefCell::new(AccountSession::startup(&AccountConfig::default())));
     let mgr = Rc::new(RefCell::new(ProfileManager::with_default_instances()));
 
     let window = LauncherWindow::new()?;
-    window.set_active_account(account.username.into());
+    apply_gate(&window, &session.borrow());
     sync_instances(&window, &mgr.borrow());
 
     let win_weak = window.as_weak();
@@ -60,9 +80,14 @@ fn main() -> Result<(), slint::PlatformError> {
     });
 
     let win_weak = window.as_weak();
+    let session_launch = Rc::clone(&session);
     window.on_launch_instance_clicked(move |id| {
         if let Some(win) = win_weak.upgrade() {
-            win.set_status_banner(format!("Prepared launch for instance '{id}'").into());
+            // Checked again here, not only by the disabled button.
+            match launch_decision(&session_launch.borrow()) {
+                Ok(()) => win.set_status_banner(format!("Prepared launch for instance '{id}'").into()),
+                Err(message) => win.set_status_banner(message.into()),
+            }
         }
     });
 
@@ -74,11 +99,15 @@ fn main() -> Result<(), slint::PlatformError> {
     });
 
     let win_weak = window.as_weak();
+    #[cfg(not(debug_assertions))]
+    let session_switch = Rc::clone(&session);
     window.on_account_switch_clicked(move || {
         if let Some(win) = win_weak.upgrade() {
-            win.set_status_banner(
-                "Offline mode active (Microsoft login awaits Mojang app approval)".into(),
-            );
+            #[cfg(debug_assertions)]
+            let text = String::from("Debug build: developer account in use (not available in release builds)");
+            #[cfg(not(debug_assertions))]
+            let text = session_switch.borrow().play_gate().message();
+            win.set_status_banner(text.into());
         }
     });
 
@@ -88,6 +117,26 @@ fn main() -> Result<(), slint::PlatformError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn launch_is_refused_without_a_signed_in_owner() {
+        let signed_out = AccountSession::signed_out();
+        let message = launch_decision(&signed_out).unwrap_err();
+        assert!(message.contains("Minecraft: Java Edition"));
+
+        let blocked = AccountSession::login_failed(mc_account::AccountError::AppNotApproved);
+        assert!(launch_decision(&blocked).unwrap_err().contains("Mojang has not approved"));
+
+        let profile = mc_account::AccountProfile {
+            uuid: "00000000-0000-0000-0000-000000000001".into(),
+            username: "Steve".into(),
+            kind: mc_account::AccountKind::Microsoft,
+        };
+        let not_owner = AccountSession::from_microsoft_login(profile.clone(), &["other_product"]);
+        assert!(launch_decision(&not_owner).unwrap_err().contains("does not own"));
+        let owner = AccountSession::from_microsoft_login(profile, &["game_minecraft"]);
+        assert!(launch_decision(&owner).is_ok());
+    }
 
     #[test]
     fn maps_instance_profile_to_ui_item() {

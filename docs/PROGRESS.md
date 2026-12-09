@@ -94,3 +94,11 @@
 - The digest is `7af9521a...` with JDK 25 and with JDK 27: identical, so the Java version is NOT the cause of the mismatch with `output-versions.txt` (`e175f8c6...`). Preparation is deterministic here.
 - Likely cause (not proven): Starling's CI seeds extras first (sounds, extra languages; `tools/ci/seed_prepared_extras.py`), and the manifest's scalar `resource_files` (ours: 21489) counts files, so it differs without them. Our run has no sounds.
 - Next: add the sounds (about 377 MB official download, `python3 tools/prepare_test.py --with-sounds`, then `horizon-prepare sounds`) and compare again.
+
+## Ownership gate, debug-only offline accounts, one-page site (2026-12-09)
+- Play is allowed only for a Microsoft sign-in whose entitlements show Minecraft: Java Edition (`mc-account` `AccountSession::play_gate`). Otherwise the Launch button shows "Play disabled" and a red message explains why (not signed in, does not own the game, or sign-in not available yet / not approved by Mojang). The launch click is checked again in code, not only by the disabled button.
+- Release builds start signed out (Microsoft login stays off until Mojang approves the app), so Play is disabled there for now.
+- Offline accounts (`create_offline_account`, `AccountKind::Offline`, `AccountSession::debug_offline`) are compiled only with `cfg(debug_assertions)`. `[profile.release]` pins `debug-assertions = false`.
+- Test: `bash tools/check_release_no_offline.sh` builds debug (must contain the offline marker strings) and release (must contain none) for app-desktop and app-android, then runs the release-mode tests, including `release_build_has_no_offline_path`. Passed on this laptop.
+- Not done: Microsoft sign-in screens and the real entitlements network call (the gate takes the entitlement names; the HTTP flow is still scaffolding). The Android release check used the host-built library, not the Android APK build.
+- Site: `website/` is a simple one-page site (what it is, roadmap, license, repo link, clear not-affiliated notice). `.nojekyll` and `.github/workflows/pages.yml` (Settings > Pages > Source: GitHub Actions) make it ready for GitHub Pages. Checked in the browser pane at desktop and phone width.

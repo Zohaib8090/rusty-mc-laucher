@@ -43,6 +43,11 @@ wasmi = "0.40"
 wgpu = "23.0"
 zip = { version = "2.2", default-features = false, features = ["deflate"] }
 
+# Release builds must keep debug assertions OFF: offline accounts are compiled only when they are on
+# (mc-account, `cfg(debug_assertions)`). `tools/check_release_no_offline.sh` proves it.
+[profile.release]
+debug-assertions = false
+
 # Smaller library for the Android APK only. `cargo build --release` (desktop) is unchanged.
 # Use: cargo ndk -t arm64-v8a build --profile android -p app-android
 [profile.android]
