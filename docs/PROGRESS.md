@@ -62,3 +62,7 @@
 
 ## Roadmap note
 - Fabric/mod conversion stays on the roadmap, after vanilla launching works (Milestone 3).
+
+## Direction (2026-12-09)
+- Goal confirmed: Minecraft Rust Edition, no Java at play time. The Java launch path was removed from master.
+- Full plan: [docs/ENGINE-PLAN.md](ENGINE-PLAN.md). Next: Phase 0, measure `horizon-client` RAM/CPU/size in a VM.
