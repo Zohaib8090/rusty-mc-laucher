@@ -24,3 +24,6 @@ Thumbs.db
 # Reference MIT archive & extracted directory (never commit)
 starling-mit*
 *.tar.gz
+
+# Player-supplied Minecraft files: never commit
+/.local/
