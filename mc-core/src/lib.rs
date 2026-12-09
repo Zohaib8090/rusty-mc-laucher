@@ -1,5 +1,5 @@
 //! Launcher core: Mojang version manifests, instance management,
-//! SHA-256 verification, Java runtime discovery, and mod status tracking (no UI).
+//! SHA-256 verification, and mod status tracking (no UI).
 
 use std::fmt::Write as _;
 use std::fs;
@@ -107,26 +107,6 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 /// Verifies that `bytes` matches the expected hex SHA-256 digest.
 pub fn verify_sha256(bytes: &[u8], expected_hex: &str) -> bool {
     sha256_hex(bytes).eq_ignore_ascii_case(expected_hex)
-}
-
-/// Locates a Java executable from `JAVA_HOME` or `PATH` if available.
-pub fn detect_java_executable() -> Option<std::path::PathBuf> {
-    let exe_name = if cfg!(windows) { "java.exe" } else { "java" };
-    if let Ok(java_home) = std::env::var("JAVA_HOME") {
-        let candidate = Path::new(&java_home).join("bin").join(exe_name);
-        if candidate.is_file() {
-            return Some(candidate);
-        }
-    }
-    if let Ok(path_var) = std::env::var("PATH") {
-        for dir in std::env::split_paths(&path_var) {
-            let candidate = dir.join(exe_name);
-            if candidate.is_file() {
-                return Some(candidate);
-            }
-        }
-    }
-    None
 }
 
 /// Manages local Rusty-Launcher instances.
