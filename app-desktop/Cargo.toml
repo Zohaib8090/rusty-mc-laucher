@@ -11,3 +11,4 @@ mc-account = { path = "../mc-account" }
 mc-core = { path = "../mc-core" }
 rusty-ui = { path = "../ui" }
 slint.workspace = true
+mc-prepare = { path = "../engine/mc-prepare" }

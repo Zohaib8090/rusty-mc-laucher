@@ -1,0 +1,12 @@
+[package]
+name = "mc-prepare"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "One call that prepares the game's resources from the player's own Minecraft: downloads the pinned files, fetches a temporary Java, runs horizon-prepare, removes the Java"
+
+[dependencies]
+horizon-prepare = { path = "../horizon-prepare" }
+mc-java-runtime = { path = "../mc-java-runtime" }
+serde_json.workspace = true

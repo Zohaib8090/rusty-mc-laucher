@@ -71,7 +71,7 @@ fn sha1_hex(bytes: &[u8]) -> String {
     Sha1::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn sha1_file(path: &Path) -> Option<String> {
+pub fn sha1_file(path: &Path) -> Option<String> {
     fs::read(path).ok().map(|b| sha1_hex(&b))
 }
 
@@ -105,13 +105,15 @@ fn fetch_checked(fetch: Fetch, url: &str, sha1: &str) -> Result<Vec<u8>, String>
     if got == sha1 { Ok(body) } else { Err(format!("{url}: sha1 is {got}, Mojang lists {sha1}")) }
 }
 
-struct Job {
-    url: String,
-    sha1: String,
-    path: PathBuf,
+/// One file to fetch: its URL, the sha1 it must have and where it goes.
+pub struct Job {
+    pub url: String,
+    pub sha1: String,
+    pub path: PathBuf,
 }
 
-fn download_all(jobs: &[Job], threads: usize, fetch: Fetch, cancel: &AtomicBool, log: &(dyn Fn(String) + Sync)) -> Result<(), String> {
+/// Fetches `jobs`, `threads` at a time, skipping files already there and whole.
+pub fn download_all(jobs: &[Job], threads: usize, fetch: Fetch, cancel: &AtomicBool, log: &(dyn Fn(String) + Sync)) -> Result<(), String> {
     let next = AtomicUsize::new(0);
     let done = AtomicUsize::new(0);
     let failed: Mutex<Option<String>> = Mutex::new(None);

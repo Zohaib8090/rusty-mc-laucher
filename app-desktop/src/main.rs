@@ -1,5 +1,7 @@
 //! Native Rust desktop entry point for Linux and Windows.
 
+mod prepare_job;
+
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -85,7 +87,21 @@ fn main() -> Result<(), slint::PlatformError> {
         if let Some(win) = win_weak.upgrade() {
             // Checked again here, not only by the disabled button.
             match launch_decision(&session_launch.borrow()) {
-                Ok(()) => win.set_status_banner(format!("Prepared launch for instance '{id}'").into()),
+                Ok(()) => {
+                    win.set_status_banner(format!("Preparing the game for '{id}'...").into());
+                    let weak = win.as_weak();
+                    let started = prepare_job::start(false, move |text, _finished| {
+                        let weak = weak.clone();
+                        let _ = slint::invoke_from_event_loop(move || {
+                            if let Some(w) = weak.upgrade() {
+                                w.set_status_banner(text.into());
+                            }
+                        });
+                    });
+                    if let Err(e) = started {
+                        win.set_status_banner(e.into());
+                    }
+                }
                 Err(message) => win.set_status_banner(message.into()),
             }
         }
