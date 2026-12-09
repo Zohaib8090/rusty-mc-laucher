@@ -56,7 +56,12 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    ver = json.load(open(os.path.join(MC, "version.json")))
+    # Use the exact 26.3 version file Starling pins (Mojang still serves it by hash). A newer republished
+    # file is refused by horizon-prepare on purpose.
+    pin = json.load(open(os.path.join(STARLING, "research-lock.json")))["minecraft"]["manifest_sha1"]
+    vpath = os.path.join(MC, "version-pinned.json")
+    fetch("https://piston-meta.mojang.com/v1/packages/%s/26.3.json" % pin, vpath, pin)
+    ver = json.load(open(vpath))
     jobs = []  # (url, dest, sha1, size)
     srv = ver["downloads"]["server"]
     jobs.append((srv["url"], os.path.join(MC, "server.jar"), srv["sha1"], srv["size"]))
@@ -95,7 +100,7 @@ def main():
     exe = os.path.join(ROOT, "target", "release", "horizon-prepare")
     out = os.path.join(ROOT, ".local", "prepare-out")
     cmd = [exe, "--prepare", "--root", STARLING, "--output", out,
-           "--version-json", os.path.join(MC, "version.json"),
+           "--version-json", vpath,
            "--client-jar", os.path.join(MC, "client.jar"),
            "--server-jar", os.path.join(MC, "server.jar"),
            "--libraries-dir", os.path.join(MC, "libraries-maven"),

@@ -82,3 +82,9 @@
 - On first prepare the app looks for Java 25 or newer; if none, it downloads Mojang's official runtime for the platform (`java-runtime-epsilon`, listed in `research-lock.json`) into its own folder and removes it afterwards. Starling already does this on Android (OpenJDK 25 fetched once, hash-checked).
 - Open point: the exporters need a compiler (`javac`) when run from source; a release ships them pre-compiled so only a runtime is needed.
 - Stable track: Java-based prepare. Experimental track: Java-free interpreter. Switch only when outputs match.
+
+## Result: horizon-prepare real run (2026-12-09)
+- Ran `python3 tools/prepare_test.py --java-home /usr/lib/jvm/java-27-openjdk` on the 26.3 files (256 MB downloaded, all SHA-1 checked). Needed Starling's pinned version file (`research-lock.json` `manifest_sha1`); the newer republished one is refused on purpose.
+- Prepare exit code 0, 15.6 s, 23,218 files, 315 MB in `.local/prepare-out` (git-ignored). `--check` exit 1 only because the optional sounds are missing.
+- Digest check: `tools/prepare_output.py digest` gave `7af9521a...`, but `output-versions.txt` expects `e175f8c6...`. Not equal. Cause unknown. Suspect: JDK 27 here, upstream records with Java 25. Not yet proven either way.
+- Next: repeat with JDK 25 (not installed here) to see whether the digest matches.
