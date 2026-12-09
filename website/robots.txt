@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rusty-mc-laucher.onrender.com/sitemap.xml
