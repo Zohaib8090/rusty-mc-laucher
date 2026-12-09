@@ -66,3 +66,25 @@ What this means:
 
 Still unproven: block ids and states match Starling's output; speed (the full bootstrap may take hundreds of
 millions of steps; this debug build did 1.7 million in 0.4 s); memory use.
+
+## Phase 0b update (same day, after downloading the 14 official library jars)
+The libraries are in `.local/minecraft/26.3/libraries/` (never committed). The interpreter now loads them next to
+`client.jar`, so Gson, Guava, fastutil, DataFixerUpper and Brigadier run as bytecode too.
+
+Proven by running it (command in the section above):
+- `SharedConstants.tryDetectVersion` runs to the end (it reads `version.json`; JSON text is parsed in Rust).
+- `Bootstrap.bootStrap` builds all the built-in registries (`BuiltInRegistries`) and enters `Blocks`.
+  It runs about 6.5 million steps in 0.5 s (release build) before stopping.
+- About 100 Rust versions of Java standard-library calls exist so far (strings, math, lists, maps, streams,
+  comparators, optionals, regex, readers, atomics, thread-locals). The unresolved list shrank to about 45 entries.
+- Speed fix that mattered: a hash index for the map shim cut one stage from 468 million steps to 4.5 million.
+
+Where it stops now: while building block `BedBlock`, Minecraft rotates a collision shape
+(`Shapes.rotate`) and a value that should exist is empty. The block list is not produced yet (0 blocks registered),
+so nothing is compared to Starling's digest yet.
+
+Honest reading: every stop so far was a missing or wrong Java behaviour in my Rust shims, never a limit of the
+approach. Each fix is small (minutes), but there is a long tail: Blocks has more than a thousand blocks and each
+exercises new library code. I cannot yet say how long the tail is. Next steps are the same loop: find the next stop,
+add the missing behaviour, and re-run, then compare the block list with `assets/minecraft/blockstates/*.json`
+names and Starling's digest.

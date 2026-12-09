@@ -31,9 +31,25 @@ pub enum Obj {
     Class(String),
     Lambda(Lambda),
     List(RefCell<Vec<Value>>),
-    Map(RefCell<Vec<(Value, Value)>>),
+    Map(RefCell<JMap>),
     Sb(RefCell<String>),
     Opt(Option<Value>),
+    Rd(RefCell<(Vec<char>, usize)>),
+    In(RefCell<(Vec<u8>, usize)>),
+}
+
+/// Insertion-ordered map with a hash index (built lazily) so lookups stay fast.
+#[derive(Default, Clone)]
+pub struct JMap {
+    pub e: Vec<(Value, Value)>,
+    pub idx: HashMap<i32, Vec<usize>>,
+    pub indexed: usize,
+}
+
+impl From<Vec<(Value, Value)>> for JMap {
+    fn from(e: Vec<(Value, Value)>) -> JMap {
+        JMap { e, idx: HashMap::new(), indexed: 0 }
+    }
 }
 
 pub struct Lambda {
@@ -167,7 +183,7 @@ pub fn parse_desc(d: &str) -> (Vec<char>, char) {
 }
 
 pub struct Vm {
-    jar: zip::ZipArchive<File>,
+    jars: Vec<zip::ZipArchive<File>>,
     classes: HashMap<String, Option<Rc<Class>>>,
     pub statics: HashMap<(String, String), Value>,
     init: HashMap<String, bool>,
@@ -175,6 +191,11 @@ pub struct Vm {
     pub registered: Vec<String>,
     pub steps: u64,
     depth: usize,
+    stack: Vec<String>,
+    pub err_stack: Option<Vec<String>>,
+    pub err_stacks: HashMap<usize, Vec<String>>,
+    pub prof: HashMap<String, u64>,
+    trace: Option<String>,
 }
 
 fn arith_exc(vm: &mut Vm) -> Value {
@@ -183,9 +204,19 @@ fn arith_exc(vm: &mut Vm) -> Value {
 
 impl Vm {
     pub fn new(path: &str) -> Vm {
-        let f = File::open(path).expect("open jar");
+        let mut jars = vec![zip::ZipArchive::new(File::open(path).expect("open jar")).expect("zip")];
+        // The libraries folder next to the client jar holds the official library jars.
+        if let Some(dir) = std::path::Path::new(path).parent().map(|p| p.join("libraries")) {
+            if let Ok(rd) = std::fs::read_dir(dir) {
+                let mut names: Vec<_> = rd.flatten().map(|e| e.path()).filter(|p| p.extension().map(|e| e == "jar").unwrap_or(false)).collect();
+                names.sort();
+                for p in names {
+                    jars.push(zip::ZipArchive::new(File::open(p).expect("open lib")).expect("zip"));
+                }
+            }
+        }
         Vm {
-            jar: zip::ZipArchive::new(f).expect("zip"),
+            jars,
             classes: HashMap::new(),
             statics: HashMap::new(),
             init: HashMap::new(),
@@ -193,6 +224,11 @@ impl Vm {
             registered: vec![],
             steps: 0,
             depth: 0,
+            stack: vec![],
+            err_stack: None,
+            err_stacks: HashMap::new(),
+            prof: HashMap::new(),
+            trace: std::env::var("TRACE").ok(),
         }
     }
 
@@ -201,16 +237,20 @@ impl Vm {
             return c.clone();
         }
         let entry = format!("{name}.class");
-        let found = match self.jar.by_name(&entry) {
-            Ok(mut f) => {
-                let mut buf = Vec::new();
-                std::io::Read::read_to_end(&mut f, &mut buf).unwrap();
-                Some(Rc::new(classfile::parse(&buf)))
-            }
-            Err(_) => None,
-        };
+        let found = self.read_entry(&entry).map(|buf| Rc::new(classfile::parse(&buf)));
         self.classes.insert(name.to_string(), found.clone());
         found
+    }
+
+    pub fn read_entry(&mut self, entry: &str) -> Option<Vec<u8>> {
+        for j in self.jars.iter_mut() {
+            if let Ok(mut f) = j.by_name(entry) {
+                let mut buf = Vec::new();
+                std::io::Read::read_to_end(&mut f, &mut buf).unwrap();
+                return Some(buf);
+            }
+        }
+        None
     }
 
     pub fn exc(&mut self, class: &str, msg: &str) -> Value {
@@ -269,6 +309,8 @@ impl Vm {
                 Obj::Map(_) => "java/util/HashMap".into(),
                 Obj::Sb(_) => "java/lang/StringBuilder".into(),
                 Obj::Opt(_) => "java/util/Optional".into(),
+                Obj::Rd(_) => "java/io/Reader".into(),
+                Obj::In(_) => "java/io/InputStream".into(),
                 Obj::Arr { elem, .. } => format!("[{elem}"),
             },
             _ => "java/lang/Object".into(),
@@ -389,6 +431,36 @@ impl Vm {
                 self.registered.push(s.to_string());
             }
         }
+        if let (Some(t), Some(top)) = (&self.trace, self.stack.last()) {
+            if top.starts_with(t.as_str()) {
+                let shown: Vec<String> = args.iter().map(|v| match v { Value::Ref(o) => match &**o { Obj::Str(s) => format!("\"{s}\""), Obj::Inst { class, .. } => format!("<{class}>"), Obj::Arr { data, .. } => format!("arr[{}]", data.borrow().len()), Obj::List(l) => format!("list[{}]", l.borrow().len()), _ => "<obj>".into() }, Value::Int(i) => i.to_string(), Value::Null => "null".into(), _ => "?".into() }).collect();
+                eprintln!("TRACE {top} -> {class}.{name}{desc} ({})", shown.join(", "));
+            }
+        }
+        // JSON text -> Gson tree, done in Rust (Gson's own reader needs deep Java reflection).
+        if class == "net/minecraft/util/GsonHelper" && name == "parse" && desc.ends_with("Lcom/google/gson/JsonObject;") {
+            let text = match args[0].obj().map(|o| &**o) {
+                Some(Obj::Rd(r)) => { let r = r.borrow(); r.0[r.1..].iter().collect::<String>() }
+                Some(Obj::Str(s)) => s.clone(),
+                _ => String::new(),
+            };
+            return match serde_json::from_str::<serde_json::Value>(&text) {
+                Ok(j) => self.build_json(&j),
+                Err(e) => Err(self.exc("com/google/gson/JsonSyntaxException", &e.to_string())),
+            };
+        }
+        // Logging is not needed to build tables: loggers are inert placeholders.
+        if class == "org/slf4j/LoggerFactory" || class == "com/mojang/logging/LogUtils" {
+            return Ok(ghost_for("Lorg/slf4j/Logger;"));
+        }
+        if class.starts_with("io/netty/util/internal/logging/") && name != "<init>" {
+            let (_, ret) = parse_desc(desc);
+            return Ok(match ret { 'L' => ghost_for(&desc[desc.rfind(')').unwrap() + 1..]), 'V' => Value::Null, c => default_for(&c.to_string()) });
+        }
+        if class.starts_with("org/slf4j/Logger") || class.starts_with("org/apache/logging/log4j/") {
+            let (_, ret) = parse_desc(desc);
+            return Ok(match ret { 'V' | 'L' => Value::Null, c => default_for(&c.to_string()) });
+        }
         let mut start = class.to_string();
         if kind == 5 || kind == 9 {
             let recv = args[0].clone();
@@ -406,6 +478,12 @@ impl Vm {
                 start = "java/lang/Object".into();
             }
         }
+        // Some library classes are replaced by simple Rust ones (their own code needs JDK internals).
+        if class.starts_with("com/google/common/collect/") && name != "<init>" {
+            if let Some(r) = self.native(class, name, desc, &args) {
+                return r;
+            }
+        }
         let want_virtual = kind != 6 && kind != 7;
         if let Some((c, i)) = self.find_in_chain(&start, name, desc) {
             let _ = want_virtual;
@@ -416,18 +494,24 @@ impl Vm {
                 return self.run(c, i, args);
             }
         }
-        if let Some(r) = self.native(class, name, desc, &args) {
-            return r;
-        }
-        if start != class {
-            if let Some(r) = self.native(&start, name, desc, &args) {
-                return r;
+        // Hand-written versions: try the object's class chain (it may extend a JDK class), then the named class.
+        for first in [start.clone(), class.to_string()] {
+            let mut cur = Some(first);
+            while let Some(n) = cur {
+                if let Some(r) = self.native(&n, name, desc, &args) {
+                    return r;
+                }
+                cur = self.load(&n).and_then(|c| c.super_name.clone());
             }
         }
         if let Some(r) = self.native("java/lang/Object", name, desc, &args) {
             return r;
         }
-        self.note(format!("{class}.{name}{desc}"));
+        if kind == 5 || kind == 9 {
+            self.note(format!("{class}.{name}{desc}  [on {start}]"));
+        } else {
+            self.note(format!("{class}.{name}{desc}"));
+        }
         let (_, ret) = parse_desc(desc);
         Ok(match ret {
             'V' => Value::Null,
@@ -438,6 +522,28 @@ impl Vm {
 
     pub fn call_lambda(&mut self, recv: &Value, args: Vec<Value>) -> Res {
         let Some(Obj::Lambda(l)) = recv.obj().map(|o| &**o) else { unreachable!() };
+        if l.class == "$identity" {
+            return Ok(args.first().cloned().unwrap_or(Value::Null));
+        }
+        match l.class.as_str() {
+            "$andThen" => {
+                let (f, g) = (l.captured[0].clone(), l.captured[1].clone());
+                let r = self.callf(&f, args.clone())?;
+                return if l.sam == "accept" { self.callf(&g, args) } else { self.callf(&g, vec![r]) };
+            }
+            "$pred_negate" => { let r = self.callf(&l.captured[0].clone(), args)?; return Ok(Value::Int((r.int() == 0) as i32)); }
+            "$pred_and" => { let r = self.callf(&l.captured[0].clone(), args.clone())?; return if r.int() == 0 { Ok(r) } else { self.callf(&l.captured[1].clone(), args) }; }
+            "$pred_or" => { let r = self.callf(&l.captured[0].clone(), args.clone())?; return if r.int() != 0 { Ok(r) } else { self.callf(&l.captured[1].clone(), args) }; }
+            "$cmpNat" => return Ok(Value::Int(self.compare(&None, &args[0], &args[1])? )),
+            "$cmpRev" => return Ok(Value::Int(-self.compare(&None, &args[0], &args[1])?)),
+            "$cmpKey" => {
+                let kf = l.captured[0].clone();
+                let ka = self.callf(&kf, vec![args[0].clone()])?;
+                let kb = self.callf(&kf, vec![args[1].clone()])?;
+                return Ok(Value::Int(self.compare(&None, &ka, &kb)?));
+            }
+            _ => {}
+        }
         let mut all = l.captured.clone();
         all.extend(args);
         let (pk, ret) = parse_desc(&l.desc);
@@ -468,13 +574,66 @@ impl Vm {
         Ok(if l.sam_ret == 'L' && ret != 'L' && ret != 'V' { box_value(r, ret) } else { r })
     }
 
+    fn build_json(&mut self, j: &serde_json::Value) -> Res {
+        use serde_json::Value as J;
+        let o = |vm: &mut Vm, c: &str| -> Result<Value, Value> {
+            vm.ensure_init(c)?;
+            Ok(new_ref(Obj::Inst { class: c.to_string(), fields: RefCell::new(HashMap::new()) }))
+        };
+        match j {
+            J::Null => {
+                self.ensure_init("com/google/gson/JsonNull")?;
+                Ok(self.statics.get(&("com/google/gson/JsonNull".to_string(), "INSTANCE".to_string())).cloned().unwrap_or(Value::Null))
+            }
+            J::Object(m) => {
+                let ob = o(self, "com/google/gson/JsonObject")?;
+                self.invoke(7, "com/google/gson/JsonObject", "<init>", "()V", vec![ob.clone()])?;
+                for (k, v) in m {
+                    let c = self.build_json(v)?;
+                    self.invoke(5, "com/google/gson/JsonObject", "add", "(Ljava/lang/String;Lcom/google/gson/JsonElement;)V", vec![ob.clone(), jstr(k.clone()), c])?;
+                }
+                Ok(ob)
+            }
+            J::Array(a) => {
+                let ob = o(self, "com/google/gson/JsonArray")?;
+                self.invoke(7, "com/google/gson/JsonArray", "<init>", "()V", vec![ob.clone()])?;
+                for v in a {
+                    let c = self.build_json(v)?;
+                    self.invoke(5, "com/google/gson/JsonArray", "add", "(Lcom/google/gson/JsonElement;)V", vec![ob.clone(), c])?;
+                }
+                Ok(ob)
+            }
+            prim => {
+                let ob = o(self, "com/google/gson/JsonPrimitive")?;
+                let (d, arg) = match prim {
+                    J::String(s) => ("(Ljava/lang/String;)V", jstr(s.clone())),
+                    J::Bool(b) => ("(Ljava/lang/Boolean;)V", new_ref(Obj::Boxed("java/lang/Boolean".into(), Value::Int(*b as i32)))),
+                    J::Number(n) => ("(Ljava/lang/Number;)V", match n.as_i64() {
+                        Some(i) if i >= i32::MIN as i64 && i <= i32::MAX as i64 => new_ref(Obj::Boxed("java/lang/Integer".into(), Value::Int(i as i32))),
+                        Some(i) => new_ref(Obj::Boxed("java/lang/Long".into(), Value::Long(i))),
+                        None => new_ref(Obj::Boxed("java/lang/Double".into(), Value::Double(n.as_f64().unwrap_or(0.0)))),
+                    }),
+                    _ => unreachable!(),
+                };
+                self.invoke(7, "com/google/gson/JsonPrimitive", "<init>", d, vec![ob.clone(), arg])?;
+                Ok(ob)
+            }
+        }
+    }
+
     fn run(&mut self, cls: Rc<Class>, idx: usize, args: Vec<Value>) -> Res {
         self.depth += 1;
         if self.depth > 600 {
             self.depth -= 1;
             panic!("stack too deep in {}.{}", cls.name, cls.methods[idx].name);
         }
+        self.stack.push(format!("{}.{}", cls.name, cls.methods[idx].name));
         let r = self.run_inner(&cls, idx, args);
+        if let Err(Value::Ref(o)) = &r {
+            let key = Rc::as_ptr(o) as *const u8 as usize;
+            self.err_stacks.entry(key).or_insert_with(|| self.stack.clone());
+        }
+        self.stack.pop();
         self.depth -= 1;
         r
     }
@@ -517,6 +676,10 @@ impl Vm {
         }
         loop {
             self.steps += 1;
+            if self.steps % 100_000 == 0 {
+                let top = self.stack.iter().rev().take(2).cloned().collect::<Vec<_>>().join(" < ");
+                *self.prof.entry(top).or_insert(0) += 1;
+            }
             let op = c[pc];
             let at = pc;
             let mut thrown: Option<Value> = None;
@@ -1011,6 +1174,7 @@ fn main() {
     let child = std::thread::Builder::new()
         .stack_size(1 << 30)
         .spawn(move || {
+            let t0 = std::time::Instant::now();
             let mut vm = Vm::new(&jar);
             // `Class#method;Class#method` runs static methods in order; a bare class name just initialises it.
             let mut res = Ok(());
@@ -1024,17 +1188,30 @@ fn main() {
                     break;
                 }
             }
-            println!("steps: {}", vm.steps);
+            println!("steps: {} in {:.1}s", vm.steps, t0.elapsed().as_secs_f32());
             match res {
                 Ok(()) => println!("RESULT: {target} static init finished"),
-                Err(e) => {
-                    let c = vm.class_of(&e);
+                Err(ref e) => {
+                    let c = vm.class_of(e);
                     let msg = match e.obj().map(|o| &**o) {
                         Some(Obj::Inst { fields, .. }) => fields.borrow().get("message").and_then(|m| m.string().map(String::from)),
                         _ => None,
                     };
                     println!("RESULT: stopped by exception {c}: {msg:?}");
                 }
+            }
+            let final_stack = match &res { Err(Value::Ref(o)) => vm.err_stacks.get(&(Rc::as_ptr(o) as *const u8 as usize)).cloned(), _ => None };
+            if let Some(st) = &final_stack {
+                println!("call stack at the first exception (outer to inner):");
+                for f in st.iter().rev().take(14).rev() {
+                    println!("    {f}");
+                }
+            }
+            let mut pf: Vec<_> = vm.prof.iter().collect();
+            pf.sort_by(|a, b| b.1.cmp(a.1));
+            println!("where the steps went (samples, innermost < caller):");
+            for (k, v) in pf.iter().take(10) {
+                println!("  {v:>6}  {k}");
             }
             println!("blocks registered: {}", vm.registered.len());
             let mut un: Vec<_> = vm.unresolved.iter().collect();

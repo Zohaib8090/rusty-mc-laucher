@@ -8,3 +8,5 @@ description = "Phase 0b spike: a tiny Rust bytecode interpreter to run Minecraft
 
 [dependencies]
 zip.workspace = true
+regex = "1"
+serde_json.workspace = true
