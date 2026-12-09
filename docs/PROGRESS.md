@@ -24,7 +24,7 @@
   - Note: Fabric/WASM work (`engine/fabric-bridge`, `engine/wasm-runtime`) is paused as requested until vanilla Minecraft launches.
 
 ## Blocked / Pending
-- **Android APK build (`app-android` / Starling):** Missing local `cargo-ndk`, `aarch64-linux-android` rustup target, and Android SDK/NDK `28.2.13676358` (`ANDROID_HOME` / `ANDROID_NDK_HOME`).
+- **Android APK build:** tools now installed (see "Android toolchain" below). The Rust library builds for arm64; packaging into an APK is still not done.
 - **Microsoft Login:** Kept disabled until Zohaib registers the Azure app and obtains Mojang API approval.
 
 ## Next (Milestone 3)
@@ -40,3 +40,17 @@
 - UI: one 509-line Slint file; Home list + sidebar/rail/drawer + account switcher + About exist. Launch/Create buttons only show a banner text. No Instance Detail screen yet.
 - Launching: `mc-core` has version manifest parsing, profiles, SHA-256, Java detection. No downloads, no launch command yet.
 - Java-to-Bedrock: not a goal in the code. `fabric-bridge` (~960 lines) and `wasm-runtime` (117 lines) are stubs, and "bedrock" in the code is only the block.
+
+## Android toolchain (2026-12-09)
+- Installed: rustup target `aarch64-linux-android`, `cargo-ndk` 4.1.2, NDK 28.2.13676358 (in `~/Android/Sdk/ndk`).
+- Build command (SDK has platforms 36.1/37.2 which confuse Slint, so point at platform 35):
+  `ANDROID_JAR=$HOME/Android/Sdk/platforms/android-35/android.jar ANDROID_HOME=$HOME/Android/Sdk ANDROID_NDK_HOME=$HOME/Android/Sdk/ndk/28.2.13676358 cargo ndk -t arm64-v8a build -p app-android`
+- Result: `libapp_android.so` builds (debug, 210 MB, unoptimized). Fixed a missing `ComponentHandle` import in `app-android`.
+- Not done: APK packaging/signing, install and test on the A26 phone.
+
+## Git (2026-12-09)
+- First commit pushed to `origin/master` as Zohaib Baig (GitHub no-reply email, signed off).
+- GitHub's empty repo required SHA-256 hashes, so the local repo was re-created with `--object-format=sha256`. Old SHA-1 history had one local commit only.
+
+## Roadmap note
+- Fabric/mod conversion stays on the roadmap, after vanilla launching works (Milestone 3).

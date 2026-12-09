@@ -13,6 +13,7 @@ pub fn init_summary() -> (String, usize) {
 #[cfg(target_os = "android")]
 #[no_mangle]
 fn android_main(app: slint::android::AndroidApp) {
+    use slint::ComponentHandle;
     slint::android::init(app).expect("failed to initialize Slint Android backend");
     let (username, _) = init_summary();
     let window = rusty_ui::LauncherWindow::new().expect("failed to create LauncherWindow");
