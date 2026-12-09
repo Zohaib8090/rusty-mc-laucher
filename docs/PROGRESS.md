@@ -88,3 +88,9 @@
 - Prepare exit code 0, 15.6 s, 23,218 files, 315 MB in `.local/prepare-out` (git-ignored). `--check` exit 1 only because the optional sounds are missing.
 - Digest check: `tools/prepare_output.py digest` gave `7af9521a...`, but `output-versions.txt` expects `e175f8c6...`. Not equal. Cause unknown. Suspect: JDK 27 here, upstream records with Java 25. Not yet proven either way.
 - Next: repeat with JDK 25 (not installed here) to see whether the digest matches.
+
+## horizon-prepare with JDK 25 (2026-12-09)
+- Downloaded Temurin JDK 25.0.5.1 (141 MB, SHA-256 checked) into `.local/jdk25/` (git-ignored). Reran prepare from a clean state: exit 0, 17 s, 23,218 files.
+- The digest is `7af9521a...` with JDK 25 and with JDK 27: identical, so the Java version is NOT the cause of the mismatch with `output-versions.txt` (`e175f8c6...`). Preparation is deterministic here.
+- Likely cause (not proven): Starling's CI seeds extras first (sounds, extra languages; `tools/ci/seed_prepared_extras.py`), and the manifest's scalar `resource_files` (ours: 21489) counts files, so it differs without them. Our run has no sounds.
+- Next: add the sounds (about 377 MB official download, `python3 tools/prepare_test.py --with-sounds`, then `horizon-prepare sounds`) and compare again.
