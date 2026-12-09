@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rusty Launcher Android manifest. Used by app-android/package-apk.sh (aapt2 link).
+     NativeActivity loads the Rust library libapp_android.so, which exports android_main. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.rustylauncher.app"
+    android:versionCode="1"
+    android:versionName="0.1.0">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+
+    <!-- Only permission requested: downloading game files. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="Rusty Launcher"
+        android:hasCode="false"
+        android:allowBackup="false">
+
+        <activity
+            android:name="android.app.NativeActivity"
+            android:label="Rusty Launcher"
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|uiMode|keyboard|navigation">
+
+            <!-- Name of the Rust library without "lib" prefix and ".so" suffix. -->
+            <meta-data android:name="android.app.lib_name" android:value="app_android" />
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

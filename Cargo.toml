@@ -40,3 +40,12 @@ thiserror = "2.0"
 wasmi = "0.40"
 wgpu = "23.0"
 zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+# Smaller library for the Android APK only. `cargo build --release` (desktop) is unchanged.
+# Use: cargo ndk -t arm64-v8a build --profile android -p app-android
+[profile.android]
+inherits = "release"
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

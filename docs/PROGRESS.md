@@ -63,7 +63,15 @@
 - Build command (SDK has platforms 36.1/37.2 which confuse Slint, so point at platform 35):
   `ANDROID_JAR=$HOME/Android/Sdk/platforms/android-35/android.jar ANDROID_HOME=$HOME/Android/Sdk ANDROID_NDK_HOME=$HOME/Android/Sdk/ndk/28.2.13676358 cargo ndk -t arm64-v8a build -p app-android`
 - Result: `libapp_android.so` builds (debug, 210 MB, unoptimized). Fixed a missing `ComponentHandle` import in `app-android`.
-- Not done: APK packaging/signing, install and test on the A26 phone.
+- Not done: install and test on the A26 phone.
+
+## Android APK (2026-12-09)
+- Build one command: `app-android/package-apk.sh` (details in `app-android/README.md`). Output: `target/android-apk/rusty-launcher-debug.apk`.
+- Route: cargo-ndk builds `libapp_android.so` with Cargo profile `android` (opt-level s, thin LTO, stripped); SDK build-tools 35 (aapt2, zipalign, apksigner) packages it. Desktop profiles unchanged.
+- Package `dev.rustylauncher.app`, label "Rusty Launcher", min SDK 24, target 35, arm64-v8a only, INTERNET permission only, NativeActivity loading `app_android`.
+- Result: APK built, 7.1 MB, signed with the local debug key (`~/.android/debug.keystore`, not committed). `aapt2 dump badging` matches the manifest. `apksigner verify` passes (v2 and v3). `android_main` is exported in the `.so`.
+- Not tested: not installed or run on any phone or emulator. `adb devices` showed no device. The owner will install on the A26 himself.
+- Keep platform 35 in `ANDROID_JAR`; do not accept new SDK licences.
 
 ## Git (2026-12-09)
 - First commit pushed to `origin/master` as Zohaib Baig (GitHub no-reply email, signed off).
