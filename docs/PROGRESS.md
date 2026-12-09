@@ -65,4 +65,4 @@
 
 ## Direction (2026-12-09)
 - Goal confirmed: Minecraft Rust Edition, no Java at play time. The Java launch path was removed from master.
-- Full plan: [docs/ENGINE-PLAN.md](ENGINE-PLAN.md). Next: Phase 0, measure `horizon-client` RAM/CPU/size in a VM.
+- Decision: no Java at all, not even inside prepare. Full plan: [docs/ENGINE-PLAN.md](ENGINE-PLAN.md). Next: Phase 0, a Java-free prepare spike.

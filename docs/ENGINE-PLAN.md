@@ -28,26 +28,44 @@ No Java is used to play. Our own launcher (Slint UI) wraps it. Fabric mod suppor
 - Starling downloads a Java 25 runtime for this once, then deletes it. Prepared on a phone in 79 s.
 - So "no Java at play time" is already true. "No Java ever" needs these exporters rewritten in Rust.
 
-## Plan
-**Phase 0 – Measure (do first).** Build `horizon-client` and `horizon-client-render` from `starling-mit/` on Linux,
-run it headless or in a VM, record idle RAM and CPU, binary size and startup time. Decide what we adopt whole and
-what we trim. No window on the laptop desktop: use a VM.
+## Decision (Zohaib, 2026-12-09): NO Java at all, from the start
+No temporary Java runtime, not even inside prepare. So the Java-free prepare step comes first, before the game.
 
-**Phase 1 – Rust game on desktop (Linux first).**
-1. Adopt `horizon-prepare`, `horizon-client-core`, then the client and renderer (as measured in Phase 0).
-2. Our Slint launcher calls prepare, then starts the Rust game. Java is used only inside prepare, with a downloaded
-   temporary runtime, exactly as Starling does.
-3. Reach: title screen, create world, walk around, save and load.
+### What the 19 exporters really are (measured)
+- Only about 2,600 lines of Java in total, because they are thin wrappers. The real work happens inside Mojang's own
+  code in the player's jar (block shapes, registries, command trees, mob data). Starling just calls it.
+- Plus the vanilla data generator (`net.minecraft.data.Main`), which writes the big reports (registries, blocks, commands).
+- Biggest wrappers: command parsing (426 lines), data-fix tables (292), block behaviour (274), block landing (218),
+  mob data (197), collision (179), simple blocks (178), heightmaps (145).
+- Several are "Oracles" used only to test the Rust port against vanilla, not to play. A first job is to split
+  "needed to play" from "only for testing" (check `exporters.rs` and the manifest).
 
-**Phase 2 – Remove Java from prepare.** Replace the exporters one at a time with Rust code that reads the player's
-own jar (class files, JSON data). Each replacement must produce byte-identical output to the Java exporter. Starling's
-own comparison tools (`tools/compare_prepare.py`) show how to check this. `engine/fabric-bridge/src/classfile.rs`
-is a start for the class-file reader. This is the largest piece of original work.
+### Ways to do it with no JVM (to decide with a small test)
+- **A. Rust class-file reader plus a small bytecode interpreter** that runs Mojang's static initialisers from the player's
+  own jar. Most faithful, large but bounded: no graphics or window classes are needed. Biggest unknown: how much of the
+  Java standard library the code touches.
+- **B. Rust reimplementation** of each table, reading JSON data, class constants and block-state files from the jar.
+  Simpler per table, but behaviour that lives in code (collision, block behaviour) must be rewritten and checked.
+- **C. Prebuilt community data.** Rejected: unclear licence and not from the player's own jar.
+- Every replacement must give output identical to the Java exporter. Starling has comparison tools
+  (`tools/compare_prepare.py`, `output-versions.txt`) to check this. `engine/fabric-bridge/src/classfile.rs` is a start.
 
-**Phase 3 – Other platforms.** Android (APK packaging already works), then Windows and macOS.
+## Plan (updated)
+**Phase 0 – Java-free prepare spike.** Using the player's own jar, load it in Rust and answer: can approach A boot
+Minecraft's `Bootstrap` and dump the block registry? Which tables are needed to play, and which only for testing?
+Result: a decision between A, B or a mix, with a size estimate. Needs one copy of the game jar (see questions).
 
-**Phase 4 – Fabric mods.** Load Fabric `.jar` mods on the Rust engine (convert to WASM, as planned in
-`ARCHITECTURE.md`). Starts only after Phase 1 works.
+**Phase 1 – Java-free `horizon-prepare`.** Adopt `horizon-prepare` (Rust parts: download, hashing, copying, sounds,
+fonts, languages) and replace the Java exporters with the Phase 0 approach, table by table, with identical-output checks.
+
+**Phase 2 – Measure and play on Linux.** Build `horizon-client` and the renderer from `starling-mit/` in a VM, record idle
+RAM, CPU, size and startup. Adopt what is needed. Our Slint launcher prepares the files and starts the Rust game.
+Goal: title screen, create world, walk around, save and load.
+
+**Phase 3 – Other platforms.** Android (APK packaging already works), Windows, macOS.
+
+**Phase 4 – Fabric mods.** Convert Fabric `.jar` mods to run on the Rust engine (WASM, as in `ARCHITECTURE.md`).
+Starts only after the game plays.
 
 ## Rules (unchanged)
 - Copy only from the MIT snapshots (Horizon `59dff1a36b`, Starling `97dd365553`). Keep every `LICENSE-MIT`.
@@ -56,5 +74,6 @@ is a start for the class-file reader. This is the largest piece of original work
 - Measure idle RAM and CPU before adopting more.
 
 ## Open questions for Zohaib
-1. Is a one-time temporary Java runtime inside prepare acceptable for Phase 1 (removed in Phase 2)?
-2. Which Minecraft version do we target? Starling's snapshot is built for 26.3.
+1. Which Minecraft version do we target? Starling's snapshot is built for 26.3.
+2. For Phase 0 I need a copy of that version's `client.jar`. Do you already have it on this computer, or may I download it
+   from Mojang's servers (official download, a few tens of MB)?
