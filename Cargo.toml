@@ -17,6 +17,7 @@ members = [
     "engine/horizon-threads",
     "engine/horizon-mod-runtime",
     "engine/horizon-world",
+    "engine/horizon-prepare",
     "engine/horizon-protocol",
     "ui",
     "app-desktop",

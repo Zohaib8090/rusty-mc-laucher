@@ -67,3 +67,8 @@
 - Goal confirmed: Minecraft Rust Edition, no Java at play time. The Java launch path was removed from master.
 - Decision: no Java at all, not even inside prepare. Full plan: [docs/ENGINE-PLAN.md](ENGINE-PLAN.md). Next: Phase 0, a Java-free prepare spike.
 - Phase 0a done: static measurement of the jar, report in [docs/PHASE0-REPORT.md](PHASE0-REPORT.md). Next: Phase 0b, a Rust interpreter spike on `Blocks`.
+
+## horizon-prepare adopted (2026-12-09)
+- Copied `horizon-prepare` from the Starling MIT snapshot into `engine/horizon-prepare` (with `LICENSE-MIT`). It builds, and its tests pass (55 passed, 12 ignored upstream). One test that read `horizon-client` source was removed.
+- The Java step is the only part we replace. Call sites in `engine/horizon-prepare/src/lib.rs`: `java::find_runtime` (about line 679), `worker::Worker::new` (about 581) and the exporter run (about 638); `exporters.rs` lists the 19 exporters, `java.rs` runs the JDK.
+- Next: add a Java-free path next to the Java one (our `engine/jvm-spike` interpreter), keep the Java path only to compare outputs during development, then check our output against `output-versions.txt`.

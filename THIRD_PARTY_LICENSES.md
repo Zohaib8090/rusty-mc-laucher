@@ -14,6 +14,7 @@ Adopted crates currently in `engine/` (`943` `.rs` files, `337,600` lines):
 - `engine/horizon-world` (`633` files, `218,624` lines, transitive dependency of `horizon-protocol`)
 - `engine/horizon-mod-runtime` (`18` files, `6,223` lines, transitive dependency of `horizon-protocol`)
 - `engine/horizon-threads` (`29` files, `8,434` lines, transitive dependency of `horizon-world`)
+- `engine/horizon-prepare` (`8,405` lines in `src/`, from Starling `97dd365553`; builds the prepared game resources from the player's own Minecraft jar. One test that read the non-adopted `horizon-client` source was removed.)
 - `engine/horizon-guest-stack` (`2` files, `285` lines, transitive dependency of `horizon-threads`)
 
     MIT License
