@@ -1,0 +1,34 @@
+name: IndexNow
+
+# After each push to master, wait for the site to redeploy, then tell Bing
+# (and other IndexNow search engines) about every page in the sitemap.
+on:
+  push:
+    branches: [master]
+    paths: ['website/**']
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      HOST: rustylauncher.zohaibbaig.com
+      KEY: ce569fe9da5f0573cc119a4d42edc5d5
+    steps:
+      - name: Wait for the site to redeploy
+        run: sleep 240
+
+      - name: Ping IndexNow with every URL in the sitemap
+        run: |
+          curl -fsS --retry 5 --retry-delay 30 --retry-all-errors --max-time 120 \
+            "https://$HOST/$KEY.txt" -o key.txt
+          [ "$(cat key.txt)" = "$KEY" ] || { echo "Key file on the site does not match"; exit 1; }
+          urls=$(curl -fsS --retry 5 --retry-delay 30 --retry-all-errors --max-time 120 \
+            "https://$HOST/sitemap.xml" | grep -oE '<loc>[^<]+' | sed 's/<loc>//' | jq -R . | jq -sc .)
+          echo "URLs: $urls"
+          body=$(jq -nc --arg h "$HOST" --arg k "$KEY" --argjson u "$urls" \
+            '{host: $h, key: $k, keyLocation: ("https://" + $h + "/" + $k + ".txt"), urlList: $u}')
+          code=$(curl -sS -o resp.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data "$body")
+          echo "IndexNow answered $code"; cat resp.txt
+          case "$code" in 200|202) ;; *) exit 1 ;; esac

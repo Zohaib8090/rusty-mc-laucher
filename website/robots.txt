@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rusty-mc-laucher.onrender.com/sitemap.xml
+Sitemap: https://rustylauncher.zohaibbaig.com/sitemap.xml
